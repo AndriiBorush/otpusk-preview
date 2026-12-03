@@ -120,7 +120,7 @@ h3{font-size:13px;color:var(--muted);margin:22px 4px 8px;font-weight:600;text-tr
 <div class="wrap">
 
 <section id="tab-now">
-<header><h1>Отпуск</h1><small id="sub"></small></header>
+<header><small id="sub"></small></header>
 
 <div class="card hero"><small>На месяц жизни в отпуске</small><b id="per">—</b><small id="perSub"></small></div>
 <div class="card warn" id="warn" hidden></div>
@@ -416,7 +416,7 @@ function render(){
   fixDefaults();
   const keepY = scrollY;
   const r = calc();
-  $('sub').textContent = 'Рейс до ' + dm(r.off) + ' · отпуск ' + dm(r.vFrom) + ' – ' + dm(r.vTo) + ' · рейс с ' + dm(D(st.nextOut));
+  $('sub').textContent = 'Рейс до ' + dm(r.off) + ' · дома ' + dm(r.vFrom) + ' – ' + dm(r.vTo) + ' · рейс с ' + dm(D(st.nextOut));
   const p = $('per'); p.textContent = money(r.per); p.className = r.per >= 0 ? 'pos' : 'neg';
   $('perSub').textContent = fmtM(r.vacMonths) + ' мес. · ипотека и коммуналка уже вычтены' + (r.R ? ', ещё ' + r.R + ' мес. отложено на них' : '');
 
