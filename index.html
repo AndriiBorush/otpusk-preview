@@ -65,6 +65,8 @@ h3{font-size:13px;color:var(--muted);margin:22px 4px 8px;font-weight:600;text-tr
 .kd b{font-size:10.5px;font-weight:600;letter-spacing:-.02em;white-space:nowrap}
 .kd.off{background:transparent;opacity:.35}
 .kd.home{background:rgba(52,199,123,.12)}
+.kd b.day{color:#34c77b;font-weight:500}
+.kd.last{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
 .kd.in::after,.kd.out::after{content:'';position:absolute;top:4px;right:5px;width:5px;height:5px;border-radius:50%;background:#34c77b}
 .kd.out::after{background:#ff6b6b}
 .kd.today{box-shadow:inset 0 0 0 1.5px var(--muted)}
@@ -250,7 +252,7 @@ h3{font-size:13px;color:var(--muted);margin:22px 4px 8px;font-weight:600;text-tr
   <input type="file" id="file" accept=".json,application/json" hidden>
   <button class="btn danger" id="bReset">Сбросить к контракту</button>
 </div>
-<p class="note" style="text-align:center">Версия 1.12</p>
+<p class="note" style="text-align:center">Версия 1.13</p>
 </section>
 </div>
 
@@ -582,17 +584,19 @@ function cardCal(r, days){
       const t = Date.UTC(y, m, d), x = byT[t];
       if (!x){ g += '<div class="kd off"><i>' + d + '</i></div>'; continue; }
       const mark = x.es.length ? (x.es.some(e => e.a > 0) ? ' in' : ' out') : '';
-      g += '<button class="kd' + (x.life ? ' home' : '') + mark + (t === r.now ? ' today' : '') + (t === selDay ? ' sel' : '') + '" data-t="' + t + '"><i>' + d + '</i><b class="' + (x.bal < -0.5 ? 'neg' : '') + '">' + short(x.bal) + '</b></button>';
+      // в последний день месяца (или последний день расчёта) — остаток на карте; дома в остальные дни — сколько можно тратить в день
+      const lastD = d === n || t === days[days.length-1].t;
+      const val = lastD ? '<b class="' + (x.bal < -0.5 ? 'neg' : '') + '">' + short(x.bal) + '</b>' : (x.life ? '<b class="day">' + short(x.life) + '</b>' : '');
+      g += '<button class="kd' + (x.life ? ' home' : '') + (lastD ? ' last' : '') + mark + (t === r.now ? ' today' : '') + (t === selDay ? ' sel' : '') + '" data-t="' + t + '"><i>' + d + '</i>' + val + '</button>';
       if (t === selDay) info = '<div class="kinfo"><div class="r"><span><b style="color:var(--text)">' + dm(t) + '</b></span><span></span></div>' +
         x.es.map(e => '<div class="r"><span>' + e.n + '</span><span class="' + (e.a > 0 ? 'pos' : '') + '">' + sgn(e.a) + '</span></div>').join('') +
         (x.life ? '<div class="r"><span>На жизнь за день</span><span>' + sgn(-x.life) + '</span></div>' : '') +
         '<div class="r"><span>На карте в конце дня</span><span>' + money(x.bal) + '</span></div></div>';
     }
-    const endBal = byT[Math.min(Date.UTC(y, m, n), days[days.length-1].t)];
-    html += '<div class="card"><div class="mh"><b>' + mname(y, m) + '</b><span>' + (endBal ? money(endBal.bal) : '') + '</span></div>' + g + '</div>' + info + '</div>';
+    html += '<div class="card"><div class="mh"><b>' + mname(y, m) + '</b></div>' + g + '</div>' + info + '</div>';
     m++; if (m > 11){ m = 0; y++; }
   }
-  return html + '<p class="note">В клетке — сколько на карте в конце дня. Зелёная точка — приход, красная — платёж; зелёный фон — дома. Нажми на день — покажу движения.</p>';
+  return html + '<p class="note">Дома (зелёный фон) в клетке — сколько можно тратить в день. В последний день месяца — сколько останется на карте (в рамке). Зелёная точка — приход, красная — платёж. Нажми на день — покажу движения и остаток.</p>';
 }
 $('cardView').querySelectorAll('button').forEach(b => b.onclick = () => { ui.cardView = b.dataset.v; selDay = null; saveUi(); render(); });
 
