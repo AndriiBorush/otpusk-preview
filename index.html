@@ -27,6 +27,8 @@ input:focus{outline:2px solid var(--accent);outline-offset:1px}
 header{padding:calc(env(safe-area-inset-top,0px) + 22px) 4px 10px}
 header h1{margin:0;font-size:30px;font-weight:700;letter-spacing:-.02em}
 header small{color:var(--muted);font-size:13px}
+header .top{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px;color:var(--muted)}
+header .top b{font-weight:600;color:var(--text)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
 .hero{text-align:center;padding:22px 14px}
 .hero b{display:block;font-size:44px;font-weight:700;letter-spacing:-.02em;margin:2px 0 4px;font-variant-numeric:tabular-nums}
@@ -54,16 +56,7 @@ h3{font-size:13px;color:var(--muted);margin:22px 4px 8px;font-weight:600;text-tr
 .r span:last-child{white-space:nowrap;text-align:right}
 .r.tot{border-top:1px solid var(--line);margin-top:4px;padding-top:10px;font-weight:600}
 .r.tot span:first-child{color:var(--text)}
-.ct{font-variant-numeric:tabular-nums}
-.ct .em{padding:6px 0 8px}
-.ct .em .r{padding:0 0 6px;text-transform:none}
-.ct .em .r span:first-child{text-transform:capitalize}
-.ct .em .r small{text-transform:none}
-.ct .sum span{color:var(--text)}
-.ct .em i{display:block;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
-.ct .em i b{display:block;height:100%;background:rgba(108,140,255,.75);border-radius:2px}
-.ct .em.now i b{background:#34c77b}
-.ct .sum{font-weight:600;border-top:1px solid var(--line);margin-top:6px;padding-top:12px}
+.ct{font-variant-numeric:tabular-nums;font-size:14px}
 .ct .cr{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;gap:6px;padding:7px 0;border-bottom:1px solid var(--line);text-align:right}
 .ct .cr:last-child{border-bottom:0}
 .ct .cr span:first-child{text-align:left;text-transform:capitalize}
@@ -129,7 +122,7 @@ h3{font-size:13px;color:var(--muted);margin:22px 4px 8px;font-weight:600;text-tr
 <div class="wrap">
 
 <section id="tab-now">
-<header><small id="sub"></small></header>
+<header><div class="top" id="sub"></div></header>
 
 <div class="card hero"><small>На месяц жизни в отпуске</small><b id="per">—</b><small id="perSub"></small></div>
 <div class="card warn" id="warn" hidden></div>
@@ -137,7 +130,7 @@ h3{font-size:13px;color:var(--muted);margin:22px 4px 8px;font-weight:600;text-tr
 <h3>Как получилось</h3>
 <div class="card" id="how"></div>
 
-<h3>Заработано за рейс</h3>
+<h3>Контракт</h3>
 <div class="card ct" id="contract"></div>
 
 <button class="btn accent" id="bPdf">PDF для Дарины</button>
@@ -232,7 +225,7 @@ h3{font-size:13px;color:var(--muted);margin:22px 4px 8px;font-weight:600;text-tr
   <input type="file" id="file" accept=".json,application/json" hidden>
   <button class="btn danger" id="bReset">Сбросить к контракту</button>
 </div>
-<p class="note" style="text-align:center">Версия 1.8</p>
+<p class="note" style="text-align:center">Версия 1.9</p>
 </section>
 </div>
 
@@ -423,7 +416,7 @@ function render(){
   fixDefaults();
   const keepY = scrollY;
   const r = calc();
-  $('sub').textContent = 'С рейса приехал домой ' + dm(r.vFrom) + ' – выезжаю в рейс ' + dm(D(st.nextOut));
+  $('sub').innerHTML = '<span>С рейса приехал домой</span><b>' + dm(r.vFrom) + '</b><span>Выезжаю в рейс</span><b>' + dm(D(st.nextOut)) + '</b>';
   const p = $('per'); p.textContent = money(r.per); p.className = r.per >= 0 ? 'pos' : 'neg';
   $('perSub').textContent = fmtM(r.vacMonths) + ' мес. · ипотека и коммуналка уже вычтены' + (r.R ? ', ещё ' + r.R + ' мес. отложено на них' : '');
 
@@ -435,18 +428,19 @@ function render(){
   $('how').innerHTML =
     '<div class="r"><span>На карте к приезду ' + dm(r.vFrom) + '</span><span>' + money(r.atArr) + '</span></div>' +
     (r.settleLater ? '<div class="r"><span>Расчёт Marlow ~' + dm(r.settleDate) + '</span><span class="pos">+' + money(r.settleLater) + '</span></div>' : '') +
-    '<div class="r"><span>Ипотека и коммуналка, ' + fmtM(r.vacMonths) + ' мес.' + (r.R ? ' + ' + r.R + ' запас' : '') + '</span><span>−' + money(r.mustVac) + '</span></div>' +
+    '<div class="r"><span>Ипотека и коммуналка, ' + fmtM(r.vacMonths) + ' мес.' + (r.R ? ' + ' + r.R + ' мес. запас' : '') + ' до ' + dm(r.endAll) + '</span><span>−' + money(r.mustVac) + '</span></div>' +
     (r.plans ? '<div class="r"><span>Планы на отпуск</span><span>−' + money(r.plans) + '</span></div>' : '') +
     '<div class="r tot"><span>На жизнь всего</span><span>' + money(r.forLife) + '</span></div>' +
     '<div class="r"><span>÷ ' + fmtM(r.vacMonths) + ' мес.</span><span class="' + (r.per >= 0 ? 'pos' : 'neg') + '">' + money(r.per) + ' в месяц</span></div>';
 
   const nowK = ymk(new Date(r.now).getUTCFullYear(), new Date(r.now).getUTCMonth());
-  // заработано по месяцам: полоска — доля от полного месяца
-  const full = (st.basic || 0) + (st.leave || 0) || 1;
-  $('contract').innerHTML = r.rows.map(x => { const v = x.earned + x.leaveM;
-    return '<div class="em' + (x.key === nowK ? ' now' : '') + '"><div class="r"><span>' + mname(x.y, x.m) + (x.key === nowK ? ' <small class="muted">· сейчас</small>' : '') + '</span><span>' + money(v) + '</span></div>' +
-      '<i><b style="width:' + Math.min(100, v / full * 100).toFixed(1) + '%"></b></i></div>'; }).join('') +
-    '<div class="r sum"><span>Всего</span><span>' + money(r.earnedTot) + '</span></div>';
+  const cr = r.rows.find(x => x.key === nowK && !x.last) || r.rows.find(x => x.end >= r.now && !x.last);
+  $('contract').innerHTML = '<div class="cr hd"><span>Месяц</span><span>Заработано</span><span>Дарине</span><span>Себе</span></div>' +
+    r.rows.map(x => '<div class="cr"><span>' + MS[x.m] + (x.cut > 0.5 ? ' <small class="neg">урез.</small>' : '') + '</span><span>' + n0(x.earned + x.leaveM) + '</span><span>' + n0(x.d) + '</span><span>' + n0(x.me) + '</span></div>').join('') +
+    '<div class="cr sum"><span>Всего</span><span>' + n0(r.earnedTot) + '</span><span>' + n0(r.sentD) + '</span><span>' + n0(r.sentMe) + '</span></div>' +
+    '<div class="r" style="margin-top:6px"><span>Расчёт при списании (остаток + leave days)</span><span>' + money(r.settle) + '</span></div>' +
+    (r.trSum ? '<div class="r"><span>Дарине с карты за рейс</span><span>' + money(r.trSum) + '</span></div>' : '') +
+    (cr ? '<div class="r"><span>Максимум allotment за ' + MN[cr.m] + '</span><span>' + money(cr.max) + '</span></div>' : '');
 
   renderCal(r);
   renderAllot(r);
@@ -624,7 +618,7 @@ function drawPdfPage(r){
   head('КАК ПОСЧИТАНО');
   row('На карте к приезду', money(r.atArr));
   if (r.settleLater) row('Расчёт после рейса (~' + longD(r.settleDate) + ')', '+' + money(r.settleLater), '#1f9d5c');
-  row('Ипотека и коммуналка, ' + fmtM(r.vacMonths) + ' мес.' + (r.R ? ' + ' + r.R + ' запас' : ''), '−' + money(r.mustVac));
+  row('Ипотека и коммуналка, ' + fmtM(r.vacMonths) + ' мес.' + (r.R ? ' + ' + r.R + ' мес. запас' : '') + ' до ' + dm(r.endAll), '−' + money(r.mustVac));
   if (r.plans) row('Планы на отпуск', '−' + money(r.plans));
   row('На жизнь всего', money(r.forLife), null, true);
   row('На ' + fmtM(r.vacMonths) + ' мес.', money(r.per) + ' в месяц', r.per >= 0 ? '#1f9d5c' : '#d64545', true);
