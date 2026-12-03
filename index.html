@@ -226,7 +226,7 @@ h3{font-size:13px;color:var(--muted);margin:22px 4px 8px;font-weight:600;text-tr
   <input type="file" id="file" accept=".json,application/json" hidden>
   <button class="btn danger" id="bReset">Сбросить к контракту</button>
 </div>
-<p class="note" style="text-align:center">Версия 1.6</p>
+<p class="note" style="text-align:center">Версия 1.7</p>
 </section>
 </div>
 
@@ -417,7 +417,7 @@ function render(){
   fixDefaults();
   const keepY = scrollY;
   const r = calc();
-  $('sub').textContent = 'Рейс до ' + dm(r.off) + ' · дома ' + dm(r.vFrom) + ' – ' + dm(r.vTo) + ' · рейс с ' + dm(D(st.nextOut));
+  $('sub').textContent = 'С рейса приехал домой ' + dm(r.vFrom) + ' – выезжаю в рейс ' + dm(D(st.nextOut));
   const p = $('per'); p.textContent = money(r.per); p.className = r.per >= 0 ? 'pos' : 'neg';
   $('perSub').textContent = fmtM(r.vacMonths) + ' мес. · ипотека и коммуналка уже вычтены' + (r.R ? ', ещё ' + r.R + ' мес. отложено на них' : '');
 
@@ -429,7 +429,7 @@ function render(){
   $('how').innerHTML =
     '<div class="r"><span>На карте к приезду ' + dm(r.vFrom) + '</span><span>' + money(r.atArr) + '</span></div>' +
     (r.settleLater ? '<div class="r"><span>Расчёт Marlow ~' + dm(r.settleDate) + '</span><span class="pos">+' + money(r.settleLater) + '</span></div>' : '') +
-    '<div class="r"><span>Ипотека и коммуналка до ' + dm(r.endAll) + '</span><span>−' + money(r.mustVac) + '</span></div>' +
+    '<div class="r"><span>Ипотека и коммуналка, ' + fmtM(r.vacMonths) + ' мес.' + (r.R ? ' + ' + r.R + ' запас' : '') + '</span><span>−' + money(r.mustVac) + '</span></div>' +
     (r.plans ? '<div class="r"><span>Планы на отпуск</span><span>−' + money(r.plans) + '</span></div>' : '') +
     '<div class="r tot"><span>На жизнь всего</span><span>' + money(r.forLife) + '</span></div>' +
     '<div class="r"><span>÷ ' + fmtM(r.vacMonths) + ' мес.</span><span class="' + (r.per >= 0 ? 'pos' : 'neg') + '">' + money(r.per) + ' в месяц</span></div>';
@@ -623,7 +623,7 @@ function drawPdfPage(r){
   head('КАК ПОСЧИТАНО');
   row('На карте к приезду', money(r.atArr));
   if (r.settleLater) row('Расчёт после рейса (~' + longD(r.settleDate) + ')', '+' + money(r.settleLater), '#1f9d5c');
-  row('Ипотека и коммуналка (отпуск + ' + r.R + ' мес. запаса)', '−' + money(r.mustVac));
+  row('Ипотека и коммуналка, ' + fmtM(r.vacMonths) + ' мес.' + (r.R ? ' + ' + r.R + ' запас' : ''), '−' + money(r.mustVac));
   if (r.plans) row('Планы на отпуск', '−' + money(r.plans));
   row('На жизнь всего', money(r.forLife), null, true);
   row('На ' + fmtM(r.vacMonths) + ' мес.', money(r.per) + ' в месяц', r.per >= 0 ? '#1f9d5c' : '#d64545', true);
