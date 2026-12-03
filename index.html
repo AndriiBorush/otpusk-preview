@@ -57,6 +57,12 @@ h3{font-size:13px;color:var(--muted);margin:22px 4px 8px;font-weight:600;text-tr
 .r.tot{border-top:1px solid var(--line);margin-top:4px;padding-top:10px;font-weight:600}
 .r.tot span:first-child{color:var(--text)}
 .ct{font-variant-numeric:tabular-nums;font-size:14px}
+.ct .cr.lv{grid-template-columns:1fr 1fr 1fr}
+.mvh{font-size:13px;font-weight:600;text-transform:capitalize;padding:12px 0 2px;border-top:1px solid var(--line);margin-top:6px}
+.mv{display:grid;grid-template-columns:1fr auto 84px;gap:10px;align-items:baseline;padding:5px 0;font-variant-numeric:tabular-nums;font-size:15px}
+.mv span:first-child small{display:block;font-size:12px;color:var(--muted)}
+.mv span:nth-child(2){white-space:nowrap;text-align:right}
+.mv b{font-weight:500;text-align:right;white-space:nowrap}
 .ct .cr{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;gap:6px;padding:7px 0;border-bottom:1px solid var(--line);text-align:right}
 .ct .cr:last-child{border-bottom:0}
 .ct .cr span:first-child{text-align:left;text-transform:capitalize}
@@ -130,15 +136,16 @@ h3{font-size:13px;color:var(--muted);margin:22px 4px 8px;font-weight:600;text-tr
 <h3>Как получилось</h3>
 <div class="card" id="how"></div>
 
+<h3>Моя карта</h3>
+<div class="card" id="card"></div>
+
 <h3>Контракт</h3>
 <div class="card ct" id="contract"></div>
 
-<button class="btn accent" id="bPdf">PDF для Дарины</button>
-<button class="btn" id="bCal">Показать календарь</button>
-<div id="calBox" hidden style="margin-top:12px">
-  <div class="legend"><span><i style="background:rgba(108,140,255,.45)"></i>рейс</span><span><i style="background:rgba(255,180,84,.45)"></i>дорога</span><span><i style="background:rgba(52,199,123,.45)"></i>отпуск</span><span><i class="dg" style="border-radius:50%"></i>приход</span><span><i class="dr" style="border-radius:50%"></i>платёж</span><span><i class="db" style="border-radius:50%"></i>Дарине</span></div>
-  <div id="cal"></div>
-</div>
+<h3>Leave pay</h3>
+<div class="card ct" id="leave"></div>
+
+<button class="btn accent" id="bPdf">PDF</button>
 </section>
 
 <section id="tab-set" hidden>
@@ -196,6 +203,7 @@ h3{font-size:13px;color:var(--muted);margin:22px 4px 8px;font-weight:600;text-tr
 
 <h3>Переводы по месяцам рейса, $</h3>
 <div class="card atbl" id="allot"></div>
+<div class="card"><div class="f"><label>Allotment приходит на карту, число месяца</label><input inputmode="numeric" data-k="payDay" data-n></div></div>
 <p class="note" style="margin:-4px 16px 18px">«Макс» — нажми, и остаток до максимума месяца встанет в «себе». Больше максимума не уйдёт: урезается сначала «себе», потом Дарине (кнопка красная). «Дарине с карты» — переводы на жизнь с твоей карты, пока ты в рейсе (1-го числа).</p>
 
 <h3>Обязательные траты</h3>
@@ -225,7 +233,7 @@ h3{font-size:13px;color:var(--muted);margin:22px 4px 8px;font-weight:600;text-tr
   <input type="file" id="file" accept=".json,application/json" hidden>
   <button class="btn danger" id="bReset">Сбросить к контракту</button>
 </div>
-<p class="note" style="text-align:center">Версия 1.9</p>
+<p class="note" style="text-align:center">Версия 1.10</p>
 </section>
 </div>
 
@@ -237,7 +245,7 @@ h3{font-size:13px;color:var(--muted);margin:22px 4px 8px;font-weight:600;text-tr
 <div id="shade"></div>
 <div class="sheet" id="pdfSheet" role="dialog" aria-modal="true">
   <div class="grab"></div>
-  <div class="sh-head"><b>PDF для Дарины</b><button class="x" data-close aria-label="Закрыть">×</button></div>
+  <div class="sh-head"><b>PDF</b><button class="x" data-close aria-label="Закрыть">×</button></div>
   <img id="pdfImg" alt="Страница PDF">
   <button class="btn accent" id="pdfShare">Отправить</button>
   <p class="note" style="text-align:center">Откроется «Поделиться»: Telegram, «Сохранить в Файлы» и др.</p>
@@ -253,7 +261,7 @@ const DEF = {
   nextOut:'2027-07-12', nextOn:'2027-07-14', nextOff:'2027-11-10',
   basic:2715, leave:724, leaveAtEnd:true, travelDay:60.33, onboard:30,
   allotD:2350, allotMe:600, trDef:0,
-  mortgage:573, mortDay:1, util:100, utilDay:3, home:0,
+  payDay:26, mortgage:573, mortDay:1, util:100, utilDay:3, home:0,
   cats:[{n:'Поездка',a:0},{n:'Подарки',a:0}],
   months:{'2026-11':{d:1450,me:0}}
 };
@@ -343,7 +351,9 @@ function calc(){
   // только моя карта: + allotment себе, + расчёт; − ипотека, коммуналка, переводы Дарине с карты
   const ev = [];
   for (const r of rows){
-    if (r.me > 0 && r.end >= now) ev.push({t:r.end, a:r.me, n:'Allotment себе', k:'in'});
+    // allotment себе приходит на карту в число payDay (в коротком месяце — в последний день)
+    const payT = Date.UTC(r.y, r.m, Math.min(st.payDay || 26, new Date(r.end).getUTCDate()));
+    if (r.me > 0 && payT >= now) ev.push({t:payT, a:r.me, n:'Allotment себе', k:'in'});
     const trT = Math.max(r.ms, on);
     if (r.tr > 0 && trT >= now && !r.last) ev.push({t:trT, a:-r.tr, n:'Дарине с карты', k:'tr'});
   }
@@ -442,7 +452,7 @@ function render(){
     (r.trSum ? '<div class="r"><span>Дарине с карты за рейс</span><span>' + money(r.trSum) + '</span></div>' : '') +
     (cr ? '<div class="r"><span>Максимум allotment за ' + MN[cr.m] + '</span><span>' + money(cr.max) + '</span></div>' : '');
 
-  renderCal(r);
+  renderCard(r);
   renderAllot(r);
   renderCats(r);
 
@@ -452,7 +462,6 @@ function render(){
   const lens = {cur:[r.on, r.off], vac:[r.vFrom, r.vTo + DAY], next:[D(st.nextOn), D(st.nextOff)]};
   document.querySelectorAll('[data-len]').forEach(sg => { const [a, b] = lens[sg.dataset.len]; const n = Math.round((b - a)/(30.4*DAY)); sg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', +x.dataset.n === n)); });
   $('vacNote').textContent = 'Дома ' + fmtM(r.vacMonths) + ' мес. Дорога домой ' + r.travelHome + ' дн. оплачивается как «день дороги». Деньги на жизнь делятся на эти месяцы. Запас — ещё ' + r.R + ' мес. только ипотеки и коммуналки.';
-  $('calBox').hidden = !ui.cal; $('bCal').textContent = ui.cal ? 'Скрыть календарь' : 'Показать календарь';
   showTab();
   scrollTo(0, keepY);
 }
@@ -499,45 +508,30 @@ function renderCats(r){
   $('catAdd').onclick = () => { st.cats.push({n:'', a:0}); save(); render(); const ins = box.querySelectorAll('input[data-f="n"]'); ins[ins.length-1].focus(); };
 }
 
-function dayKind(t, r){
-  if (t >= r.out && t < r.on) return 'trip';
-  if (t >= r.on && t <= r.off) return 'sea';
-  if (t > r.off && t < r.vFrom) return 'trip';
-  if (t >= r.vFrom && t <= r.vTo) return 'home';
-  if (t >= D(st.nextOut) && t < D(st.nextOn)) return 'trip';
-  if (t >= D(st.nextOn) && t <= D(st.nextOff)) return 'sea';
-  return '';
-}
-function renderCal(r){
-  if (!ui.cal) { $('cal').innerHTML = ''; return; }
-  const byDay = {};
-  for (const e of r.ev) (byDay[e.t] = byDay[e.t] || []).push(e);
-  const marks = {};
-  marks[r.out] = 'Вылет'; marks[r.on] = 'Посадка'; marks[r.off] = 'Списание'; marks[r.vFrom] = 'Дома'; marks[r.vTo] = 'Последний день отпуска'; marks[D(st.nextOut)] = 'Вылет в рейс';
-  const a = new Date(Math.min(r.out, r.on)), b = new Date(r.endAll);
-  let y = a.getUTCFullYear(), m = a.getUTCMonth(), html = '', last = st.home || 0;
-  for (let g = 0; g < 30 && (y < b.getUTCFullYear() || (y === b.getUTCFullYear() && m <= b.getUTCMonth())); g++){
-    const first = Date.UTC(y, m, 1), days = new Date(Date.UTC(y, m+1, 0)).getUTCDate(), lastD = Date.UTC(y, m, days);
-    r.ev.forEach(e => { if (e.t >= first && e.t <= lastD) last = e.bal; });
-    const shift = (new Date(first).getUTCDay() + 6) % 7;
-    let gr = '<div class="cg">' + ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(x => '<div class="wd">' + x + '</div>').join('') + '<div></div>'.repeat(shift);
-    for (let d = 1; d <= days; d++){
-      const t = Date.UTC(y, m, d), es = byDay[t] || [];
-      const dots = es.map(e => '<i class="' + (e.k === 'in' ? 'dg' : e.k === 'tr' ? 'db' : 'dr') + '"></i>').join('');
-      gr += '<button class="cd ' + dayKind(t, r) + (marks[t] ? ' mark' : '') + (t < r.now ? ' past' : '') + (t === selDay ? ' sel' : '') + '" data-t="' + t + '">' + d + (dots ? '<span class="dots">' + dots + '</span>' : '') + '</button>';
-    }
-    gr += '</div>';
-    let info = '';
-    if (selDay !== null && selDay >= first && selDay <= lastD){
-      const es = byDay[selDay] || [];
-      info = '<div class="dayinfo"><div class="ev"><i style="color:var(--text);font-weight:600">' + longD(selDay) + (marks[selDay] ? ' · ' + marks[selDay] : '') + '</i></div>' +
-        (es.length ? es.map(e => '<div class="ev"><i>' + e.n + '</i><i class="' + (e.a > 0 ? 'pos' : '') + '">' + sgn(e.a) + '</i></div>').join('') + '<div class="ev"><i>На карте после этого</i><i>' + money(es[es.length-1].bal) + '</i></div>' : '<div class="ev"><i>Нет движений денег</i></div>') + '</div>';
-    }
-    html += '<div class="card"><div class="mh"><b>' + mname(y, m) + '</b><span class="' + (last < 0 ? 'neg' : '') + '">' + money(last) + '</span></div>' + gr + info + '</div>';
-    m++; if (m > 11){ m = 0; y++; }
+/* моя карта: все движения по месяцам и остаток после каждого */
+function renderCard(r){
+  // для наглядности добавляем деньги на жизнь в начале каждого месяца дома
+  const list = r.ev.map(e => ({t:e.t, a:e.a, n:e.n}));
+  const nLife = Math.round(r.vacMonths);
+  for (let i = 0; i < nLife; i++) list.push({t:addMonths(r.vFrom, i), a:-r.per, n:'На жизнь, ' + (i+1) + '-й месяц дома'});
+  if (r.plans) list.push({t:r.vFrom, a:-r.plans, n:'Планы на отпуск'});
+  list.sort((a,b) => a.t - b.t || b.a - a.a);
+  let run = st.home || 0;
+  for (const e of list){ run += e.a; e.bal = run; }
+  const by = [];
+  for (const e of list){
+    const d = new Date(e.t), k = d.getUTCFullYear() * 12 + d.getUTCMonth();
+    if (!by.length || by[by.length-1].k !== k) by.push({k, y:d.getUTCFullYear(), m:d.getUTCMonth(), es:[]});
+    by[by.length-1].es.push(e);
   }
-  $('cal').innerHTML = html + '<p class="note">Деньги на жизнь в отпуске в календаре не вычитаются — только приходы и обязательные платежи.</p>';
-  document.querySelectorAll('#cal [data-t]').forEach(b => b.onclick = () => { const t = +b.dataset.t; selDay = selDay === t ? null : t; render(); });
+  $('card').innerHTML = '<div class="r"><span>Сейчас на карте</span><span>' + money(st.home || 0) + '</span></div>' +
+    by.map(g => '<div class="mvh">' + mname(g.y, g.m) + '</div>' + g.es.map(e =>
+      '<div class="mv"><span>' + dm(e.t) + '<small>' + e.n + '</small></span><span class="' + (e.a > 0 ? 'pos' : '') + '">' + sgn(e.a) + '</span><b class="' + (e.bal < -0.5 ? 'neg' : '') + '">' + money(e.bal) + '</b></div>').join('')).join('') +
+    '<p class="note" style="margin:8px 0 0">Справа — сколько на карте после движения. «На жизнь» — по ' + money(r.per) + ' в начале каждого месяца дома.</p>';
+  let acc = 0;
+  $('leave').innerHTML = '<div class="cr hd lv"><span>Месяц</span><span>Добавилось</span><span>Накоплено</span></div>' +
+    r.rows.map(x => { acc += x.leaveM; return '<div class="cr lv"><span>' + MS[x.m] + ' ' + String(x.y).slice(2) + '</span><span>+' + n0(x.leaveM) + '</span><span>' + n0(acc) + '</span></div>'; }).join('') +
+    '<div class="r" style="margin-top:6px"><span>' + (st.leaveAtEnd ? 'Выплатят при списании, ~' + dm(r.settleDate) : 'Приходит каждый месяц вместе с зарплатой') + '</span><span>' + money(acc) + '</span></div>';
 }
 
 /* вкладки */
@@ -550,7 +544,6 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   if (ui.tab === b.dataset.tab){ scrollTo(0, 0); return; }
   tabY[ui.tab] = scrollY; ui.tab = b.dataset.tab; saveUi(); showTab(); scrollTo(0, tabY[ui.tab]);
 });
-$('bCal').onclick = () => { ui.cal = !ui.cal; saveUi(); render(); };
 
 /* поля и связи дат */
 function shiftAfter(dt){
