@@ -54,7 +54,16 @@ h3{font-size:13px;color:var(--muted);margin:22px 4px 8px;font-weight:600;text-tr
 .r span:last-child{white-space:nowrap;text-align:right}
 .r.tot{border-top:1px solid var(--line);margin-top:4px;padding-top:10px;font-weight:600}
 .r.tot span:first-child{color:var(--text)}
-.ct{font-variant-numeric:tabular-nums;font-size:14px}
+.ct{font-variant-numeric:tabular-nums}
+.ct .em{padding:6px 0 8px}
+.ct .em .r{padding:0 0 6px;text-transform:none}
+.ct .em .r span:first-child{text-transform:capitalize}
+.ct .em .r small{text-transform:none}
+.ct .sum span{color:var(--text)}
+.ct .em i{display:block;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+.ct .em i b{display:block;height:100%;background:rgba(108,140,255,.75);border-radius:2px}
+.ct .em.now i b{background:#34c77b}
+.ct .sum{font-weight:600;border-top:1px solid var(--line);margin-top:6px;padding-top:12px}
 .ct .cr{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;gap:6px;padding:7px 0;border-bottom:1px solid var(--line);text-align:right}
 .ct .cr:last-child{border-bottom:0}
 .ct .cr span:first-child{text-align:left;text-transform:capitalize}
@@ -128,11 +137,8 @@ h3{font-size:13px;color:var(--muted);margin:22px 4px 8px;font-weight:600;text-tr
 <h3>Как получилось</h3>
 <div class="card" id="how"></div>
 
-<h3>Контракт</h3>
+<h3>Заработано за рейс</h3>
 <div class="card ct" id="contract"></div>
-
-<h3>Отпуск по месяцам</h3>
-<div class="card" id="vac"></div>
 
 <button class="btn accent" id="bPdf">PDF для Дарины</button>
 <button class="btn" id="bCal">Показать календарь</button>
@@ -226,7 +232,7 @@ h3{font-size:13px;color:var(--muted);margin:22px 4px 8px;font-weight:600;text-tr
   <input type="file" id="file" accept=".json,application/json" hidden>
   <button class="btn danger" id="bReset">Сбросить к контракту</button>
 </div>
-<p class="note" style="text-align:center">Версия 1.7</p>
+<p class="note" style="text-align:center">Версия 1.8</p>
 </section>
 </div>
 
@@ -435,17 +441,12 @@ function render(){
     '<div class="r"><span>÷ ' + fmtM(r.vacMonths) + ' мес.</span><span class="' + (r.per >= 0 ? 'pos' : 'neg') + '">' + money(r.per) + ' в месяц</span></div>';
 
   const nowK = ymk(new Date(r.now).getUTCFullYear(), new Date(r.now).getUTCMonth());
-  const cr = r.rows.find(x => x.key === nowK && !x.last) || r.rows.find(x => x.end >= r.now && !x.last);
-  $('contract').innerHTML = '<div class="cr hd"><span>Месяц</span><span>Заработано</span><span>Дарине</span><span>Себе</span></div>' +
-    r.rows.map(x => '<div class="cr"><span>' + MS[x.m] + (x.cut > 0.5 ? ' <small class="neg">урез.</small>' : '') + '</span><span>' + n0(x.earned + x.leaveM) + '</span><span>' + n0(x.d) + '</span><span>' + n0(x.me) + '</span></div>').join('') +
-    '<div class="cr sum"><span>Всего</span><span>' + n0(r.earnedTot) + '</span><span>' + n0(r.sentD) + '</span><span>' + n0(r.sentMe) + '</span></div>' +
-    '<div class="r" style="margin-top:6px"><span>Расчёт при списании (остаток + leave days)</span><span>' + money(r.settle) + '</span></div>' +
-    (r.trSum ? '<div class="r"><span>Дарине с карты за рейс</span><span>' + money(r.trSum) + '</span></div>' : '') +
-    (cr ? '<div class="r"><span>Максимум allotment за ' + MN[cr.m] + '</span><span>' + money(cr.max) + '</span></div>' : '');
-
-  $('vac').innerHTML = r.periods.map(p => '<div class="vm"><span>' + (p.reserve ? 'Запас' : (p.i+1) + '-й месяц') + ' <span class="muted">' + dm(p.ps) + ' – ' + dm(p.pe) + '</span></span><b class="' + (p.left < -0.5 ? 'neg' : '') + '">' + money(p.left) + '</b>' +
-    '<small>' + (p.reserve ? 'только ипотека и коммуналка ' + money(p.must) : 'на жизнь ' + money(p.spend) + (p.must ? ' · ипотека и коммуналка ' + money(p.must) : '')) + (p.inc ? ' · придёт ' + money(p.inc) : '') + '</small></div>').join('') +
-    '<p class="note" style="margin:6px 0 0">Справа — сколько останется на карте в конце месяца, если тратить на жизнь по ' + money(r.per) + '.</p>';
+  // заработано по месяцам: полоска — доля от полного месяца
+  const full = (st.basic || 0) + (st.leave || 0) || 1;
+  $('contract').innerHTML = r.rows.map(x => { const v = x.earned + x.leaveM;
+    return '<div class="em' + (x.key === nowK ? ' now' : '') + '"><div class="r"><span>' + mname(x.y, x.m) + (x.key === nowK ? ' <small class="muted">· сейчас</small>' : '') + '</span><span>' + money(v) + '</span></div>' +
+      '<i><b style="width:' + Math.min(100, v / full * 100).toFixed(1) + '%"></b></i></div>'; }).join('') +
+    '<div class="r sum"><span>Всего</span><span>' + money(r.earnedTot) + '</span></div>';
 
   renderCal(r);
   renderAllot(r);
