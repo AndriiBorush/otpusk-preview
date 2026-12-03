@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08080B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Отпуск">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Отпуск</title>
+<style>
+:root{--bg:#0f1115;--card:rgba(23,26,33,.86);--line:#262b36;--text:#eef1f6;--muted:#8a93a6;--green:#34c77b;--red:#ff6b6b;--accent:#6c8cff;--orange:#ffb454;--chip:#1f2430;color-scheme:dark}
+*{box-sizing:border-box}
+html{min-height:calc(100% + env(safe-area-inset-top,0px));-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{margin:0;background:#08080B;color:var(--text);font:15px/1.4 -apple-system,system-ui,"SF Pro Text",sans-serif}
+body{padding:0 max(16px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 90% 30% at 50% 108%,rgba(255,255,255,.05),transparent 70%),radial-gradient(ellipse 120% 45% at 50% -8%,rgba(124,140,255,.28),transparent 70%),linear-gradient(180deg,#0D0E13 0%,#08080B 100%)}
+.wrap{position:relative;z-index:1;max-width:420px;margin:0 auto}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;padding:0}
+input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:16px;font-variant-numeric:tabular-nums}
+input[type=date]{-webkit-appearance:none;appearance:none;min-height:46px;text-align:center}
+input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.preview{position:fixed;top:0;left:0;right:0;z-index:50;background:#ff9f0a;color:#111;text-align:center;font-size:12px;font-weight:600;padding:calc(env(safe-area-inset-top,0px) + 2px) 0 3px}
+header{padding:calc(env(safe-area-inset-top,0px) + 22px) 4px 10px}
+header h1{margin:0;font-size:30px;font-weight:700;letter-spacing:-.02em}
+header small{color:var(--muted);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.hero{text-align:center;padding:20px 14px}
+.hero b{display:block;font-size:40px;font-weight:700;letter-spacing:-.02em;margin:4px 0;font-variant-numeric:tabular-nums}
+small,.muted{color:var(--muted);font-size:13px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.row2 .card{margin:0;text-align:center}
+.row2 b{display:block;font-size:20px;margin-top:2px;font-variant-numeric:tabular-nums}
+.pos{color:var(--green)}.neg{color:var(--red)}.org{color:var(--orange)}
+.warn{border-color:rgba(255,107,107,.45);color:#ffb3b3;font-size:14px}
+.warn p{margin:4px 0}
+h3{font-size:13px;color:var(--muted);margin:22px 4px 8px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid.three{grid-template-columns:1fr 1fr 1fr}
+.f{min-width:0}
+.f label{display:block;font-size:12px;color:var(--muted);margin:0 0 4px 4px}
+.f.full{grid-column:1/-1}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--chip);padding:4px;border-radius:12px;margin-top:10px}
+.seg button{padding:10px 0;border-radius:9px;font-size:14px;color:var(--muted);text-align:center;font-weight:500}
+.seg button[aria-pressed="true"]{background:#2a3040;color:var(--text);font-weight:600}
+.line{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+.switch{position:relative;flex:none;width:46px;height:28px;border-radius:99px;background:var(--line)}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
+.switch[aria-pressed="true"]{background:var(--green)}
+.switch[aria-pressed="true"]::after{left:21px}
+.month{display:block;width:100%;text-align:left;padding:12px 0;border-bottom:1px solid var(--line)}
+.month:last-child{border-bottom:0}
+.mh{display:flex;justify-content:space-between;align-items:baseline}
+.mh b{font-size:16px;text-transform:capitalize}
+.mh span{font-weight:600;font-variant-numeric:tabular-nums}
+.ev{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}
+.ev i{font-style:normal}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:99px;background:rgba(255,180,84,.15);color:var(--orange);margin-left:6px;vertical-align:1px}
+.tag.home{background:rgba(52,199,123,.15);color:var(--green)}
+.list{padding:2px 14px}
+.btn{display:block;width:100%;text-align:center;padding:13px;border-radius:12px;background:var(--chip);font-weight:600;margin-top:10px}
+.btn.accent{background:var(--accent);color:#0f1115}
+.btn.danger{color:var(--red)}
+.note{font-size:12px;color:var(--muted);margin:8px 4px 0;line-height:1.45}
+#shade{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
+#shade.on{opacity:1;pointer-events:auto}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:61;background:#14161c;border-radius:20px 20px 0 0;border-top:1px solid var(--line);padding:10px 16px calc(20px + env(safe-area-inset-bottom,0px));transform:translateY(105%);transition:transform .25s;max-width:520px;margin:0 auto}
+#sheet.on{transform:none}
+.sh-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.sh-head b{font-size:18px;text-transform:capitalize}
+.x{width:32px;height:32px;border-radius:50%;background:var(--chip);text-align:center;font-size:18px;line-height:32px;color:var(--muted)}
+.grab{width:38px;height:5px;border-radius:3px;background:#3a3f4b;margin:0 auto 10px}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div id="pv" class="preview" hidden>Предпросмотр — данные здесь отдельные</div>
+<div class="wrap">
+<header><h1>Отпуск</h1><small id="sub"></small></header>
+
+<div class="card hero"><small>Свободно на отпуск</small><b id="free">—</b><small id="freeSub"></small></div>
+<div class="row2">
+  <div class="card"><small id="arrL">К приезду</small><b id="arr">—</b></div>
+  <div class="card"><small id="setL">Расчёт Marlow</small><b id="set" class="org">—</b></div>
+</div>
+<div class="row2">
+  <div class="card"><small>Платежи в отпуске</small><b id="need">—</b></div>
+  <div class="card"><small id="resL">Запас на 1 мес.</small><b id="res">—</b></div>
+</div>
+<div class="card" id="loanCard" style="text-align:center"></div>
+<div class="card warn" id="warn" hidden></div>
+
+<h3>По месяцам</h3>
+<div class="card list" id="months"></div>
+<p class="note">Нажми на месяц, чтобы поменять переводы этого месяца и отметить «на кредит».</p>
+
+<h3>Контракт</h3>
+<div class="card">
+  <div class="grid three">
+    <div class="f"><label>Вылет</label><input type="date" data-k="travelOut"></div>
+    <div class="f"><label>Посадка</label><input type="date" data-k="signOn"></div>
+    <div class="f"><label>Списание</label><input type="date" data-k="signOff"></div>
+  </div>
+  <div class="seg" id="len"><button data-n="3">3 мес</button><button data-n="4">4 мес</button><button data-n="5">5 мес</button></div>
+  <div class="grid" style="margin-top:10px">
+    <div class="f"><label>Дорога домой, дней</label><input inputmode="numeric" data-k="travelHome" data-n></div>
+    <div class="f"><label>Расчёт придёт через, дней</label><input inputmode="numeric" data-k="settleDays" data-n></div>
+  </div>
+</div>
+
+<h3>Зарплата в месяц, $</h3>
+<div class="card">
+  <div class="grid three">
+    <div class="f"><label>База</label><input inputmode="decimal" data-k="base" data-n></div>
+    <div class="f"><label>O/T</label><input inputmode="decimal" data-k="ot" data-n></div>
+    <div class="f"><label>Отпускные</label><input inputmode="decimal" data-k="leave" data-n></div>
+  </div>
+  <div class="line"><span>Отпускные — при списании</span><button class="switch" id="leaveEnd" aria-label="Отпускные при списании"></button></div>
+  <p class="note">Месяц = 30 дней. Дни дороги — только база.</p>
+</div>
+
+<h3>Переводы в месяц, $</h3>
+<div class="card">
+  <div class="grid three">
+    <div class="f"><label>Дарине</label><input inputmode="decimal" data-k="allotD" data-n></div>
+    <div class="f"><label>Себе</label><input inputmode="decimal" data-k="allotMe" data-n></div>
+    <div class="f"><label>На борту</label><input inputmode="decimal" data-k="onboard" data-n></div>
+  </div>
+  <p class="note">Приходят в конце месяца. Остаток копится на балансе Marlow и приходит расчётом после списания.</p>
+</div>
+
+<h3>Обязательные платежи</h3>
+<div class="card">
+  <div class="grid">
+    <div class="f"><label>Ипотека, $</label><input inputmode="decimal" data-k="mortgage" data-n></div>
+    <div class="f"><label>Число месяца</label><input inputmode="numeric" data-k="mortDay" data-n></div>
+    <div class="f"><label>Коммуналка, $</label><input inputmode="decimal" data-k="util" data-n></div>
+    <div class="f"><label>Число месяца</label><input inputmode="numeric" data-k="utilDay" data-n></div>
+    <div class="f full"><label>Кредит Дарины — осталось, $</label><input inputmode="decimal" data-k="debt" data-n></div>
+  </div>
+</div>
+
+<h3>Дома и отпуск</h3>
+<div class="card">
+  <div class="grid">
+    <div class="f full"><label>Дома на счетах сейчас, $</label><input inputmode="decimal" data-k="home" data-n></div>
+    <div class="f"><label>Жизнь, пока в рейсе, $/мес</label><input inputmode="decimal" data-k="liveSea" data-n></div>
+    <div class="f"><label>Жизнь дома, $/мес</label><input inputmode="decimal" data-k="liveHome" data-n></div>
+    <div class="f"><label>Отпуск до</label><input type="date" data-k="vacEnd"></div>
+    <div class="f"><label>Запас, месяцев</label><input inputmode="numeric" data-k="reserve" data-n></div>
+  </div>
+  <p class="note">Запас — деньги на ипотеку, коммуналку и жизнь сверх отпуска, если следующий рейс задержится (тот самый 5-й месяц).</p>
+</div>
+
+<h3>Копия</h3>
+<div class="card">
+  <button class="btn" id="bSave">Сохранить копию</button>
+  <button class="btn" id="bLoad">Восстановить из копии</button>
+  <input type="file" id="file" accept=".json,application/json" hidden>
+  <button class="btn danger" id="bReset">Сбросить к контракту</button>
+</div>
+</div>
+
+<div id="shade"></div>
+<div id="sheet" role="dialog" aria-modal="true">
+  <div class="grab"></div>
+  <div class="sh-head"><b id="shT"></b><button class="x" id="shX" aria-label="Закрыть">×</button></div>
+  <div class="grid">
+    <div class="f"><label>Дарине, $</label><input inputmode="decimal" id="mD"></div>
+    <div class="f"><label>Себе, $</label><input inputmode="decimal" id="mMe"></div>
+  </div>
+  <div class="line"><span>Перевод Дарине — на кредит</span><button class="switch" id="mLoan" aria-label="На кредит"></button></div>
+  <button class="btn accent" id="mOk">Готово</button>
+  <button class="btn" id="mDef">Как в остальные месяцы</button>
+</div>
+
+<script>
+const PREVIEW = /preview/.test(location.pathname) || new URLSearchParams(location.search).has('preview');
+const KEY = PREVIEW ? 'otpusk-preview-data' : 'otpusk-data';
+const DEF = {
+  travelOut:'2026-11-11', signOn:'2026-11-13', signOff:'2027-03-10', travelHome:2, settleDays:20,
+  base:1810, ot:905, leave:724, leaveAtEnd:true,
+  allotD:2350, allotMe:600, onboard:30,
+  mortgage:573, mortDay:1, util:100, utilDay:3, debt:4000,
+  home:0, liveSea:0, liveHome:600, vacEnd:'2027-06-12', reserve:1,
+  months:{'2026-11':{d:1450,me:0},'2026-12':{loan:true},'2027-01':{loan:true}}
+};
+let st;
+try { st = Object.assign(JSON.parse(JSON.stringify(DEF)), JSON.parse(localStorage.getItem(KEY) || '{}')); }
+catch (e) { st = JSON.parse(JSON.stringify(DEF)); }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+
+const DAY = 864e5;
+const D = s => { const [y,m,d] = String(s).split('-').map(Number); return Date.UTC(y, m-1, d); };
+const ok = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
+const iso = t => new Date(t).toISOString().slice(0,10);
+const dm = t => { const x = new Date(t); return String(x.getUTCDate()).padStart(2,'0') + '.' + String(x.getUTCMonth()+1).padStart(2,'0'); };
+const ymk = (y,m) => y + '-' + String(m+1).padStart(2,'0');
+const MN = ['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+const mname = (y,m) => MN[m] + (y !== new Date().getUTCFullYear() ? ' ' + y : '');
+const money = v => (v < 0 ? '−' : '') + Math.round(Math.abs(v)).toLocaleString('ru-RU') + ' $';
+const sgn = v => (v > 0 ? '+' : '') + money(v);
+const addMonths = (t, n) => { const x = new Date(t); return Date.UTC(x.getUTCFullYear(), x.getUTCMonth()+n, x.getUTCDate()); };
+const today = () => { const n = new Date(); return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()); };
+
+function calc(){
+  const out = D(st.travelOut), on = D(st.signOn), off = D(st.signOff);
+  const arrive = off + (st.travelHome||0)*DAY, vacEnd = D(st.vacEnd), now = today();
+  const rate = (st.base + st.ot)/30, baseDay = st.base/30, leaveDay = st.leave/30;
+  const rows = [];
+  let bal = 0, leaveAcc = 0, negMonth = null;
+  const s0 = new Date(Math.min(out, on)), offD = new Date(off);
+  let y = s0.getUTCFullYear(), m = s0.getUTCMonth();
+  const lastKey = ymk(offD.getUTCFullYear(), offD.getUTCMonth());
+  for (let guard = 0; guard < 24; guard++){
+    const ms = Date.UTC(y,m,1), me = Date.UTC(y,m+1,0), key = ymk(y,m);
+    const s = Math.max(ms, on), e = Math.min(me, off);
+    let board = e >= s ? Math.round((e-s)/DAY) + 1 : 0;
+    if (s === ms && e === me) board = 30;
+    board = Math.min(board, 30);
+    let travel = 0;
+    for (let t = Math.max(out, ms); t < on && t <= me; t += DAY) travel++;
+    const isLast = key === lastKey;
+    if (isLast) travel += st.travelHome || 0;
+    const earned = board*rate + travel*baseDay, leaveM = board*leaveDay;
+    const ov = st.months[key] || {};
+    const d = ov.d != null ? ov.d : (isLast ? 0 : st.allotD);
+    const mine = ov.me != null ? ov.me : (isLast ? 0 : st.allotMe);
+    const onb = board > 0 ? st.onboard : 0;
+    bal += earned + (st.leaveAtEnd ? 0 : leaveM) - d - mine - onb;
+    leaveAcc += leaveM;
+    if (bal < -0.5 && !negMonth) negMonth = {y, m, bal};
+    rows.push({key, y, m, board, travel, earned, leaveM, d, me:mine, onb, bal, loan:!!ov.loan, end:me});
+    if (isLast) break;
+    m++; if (m > 11) { m = 0; y++; }
+  }
+  const settle = bal + (st.leaveAtEnd ? leaveAcc : 0);
+  const settleDate = off + (st.settleDays||0)*DAY;
+
+  // события дома: + переводы, − кредит, ипотека, коммуналка, жизнь, + расчёт
+  const ev = [];
+  let debt = st.debt || 0, debtDone = null;
+  for (const r of rows){
+    if (r.end < now) continue;
+    if (r.d + r.me > 0) ev.push({t:r.end, a:r.d + r.me, n:'Перевод Marlow'});
+    if (r.loan && debt > 0 && r.d > 0){
+      const p = Math.min(debt, r.d); debt -= p;
+      ev.push({t:r.end, a:-p, n:'На кредит', k:'loan'});
+      if (debt <= 0.5 && !debtDone) debtDone = r.end;
+    }
+  }
+  if (settleDate >= now && settle !== 0) ev.push({t:settleDate, a:settle, n:'Расчёт Marlow', k:'set'});
+  const tn = new Date(now);
+  let yy = tn.getUTCFullYear(), mm = tn.getUTCMonth();
+  for (let g = 0; g < 36; g++){
+    const first = Date.UTC(yy,mm,1);
+    if (first > vacEnd) break;
+    const md = Date.UTC(yy,mm,Math.min(st.mortDay||1,28)), ud = Date.UTC(yy,mm,Math.min(st.utilDay||1,28));
+    if (md > now && md <= vacEnd && st.mortgage) ev.push({t:md, a:-st.mortgage, n:'Ипотека', k:'must'});
+    if (ud > now && ud <= vacEnd && st.util) ev.push({t:ud, a:-st.util, n:'Коммуналка', k:'must'});
+    if (first > now){
+      const home = first >= arrive, v = home ? st.liveHome : st.liveSea;
+      if (v) ev.push({t:first, a:-v, n:'Жизнь', k:'must'});
+    }
+    mm++; if (mm > 11) { mm = 0; yy++; }
+  }
+  // жизнь дома в месяц приезда — по дням до конца месяца
+  const ad = new Date(arrive), aEnd = Date.UTC(ad.getUTCFullYear(), ad.getUTCMonth()+1, 0);
+  const restDays = Math.min(30, Math.round((Math.min(aEnd, vacEnd) - arrive)/DAY) + 1);
+  if (arrive > now && st.liveHome && restDays > 0) ev.push({t:arrive, a:-st.liveHome*restDays/30, n:'Жизнь (' + restDays + ' дн.)', k:'must'});
+  ev.sort((a,b) => a.t - b.t || b.a - a.a);
+  let cash = st.home || 0, atArr = null, minC = cash, minT = now, need = 0;
+  for (const e of ev){
+    if (atArr === null && e.t >= arrive) atArr = cash;
+    cash += e.a; e.bal = cash;
+    if (cash < minC) { minC = cash; minT = e.t; }
+    if (e.t >= arrive && e.k === 'must') need -= e.a;
+  }
+  if (atArr === null) atArr = cash;
+  const reserve = (st.reserve||0) * ((st.mortgage||0) + (st.util||0) + (st.liveHome||0));
+  return {rows, ev, settle, settleDate, arrive, vacEnd, atArr, end:cash, need, reserve, free:cash - reserve,
+          minC, minT, negMonth, debtLeft:debt, debtDone, leaveAcc, now};
+}
+
+const $ = id => document.getElementById(id);
+function render(){
+  const keepY = scrollY;
+  const r = calc();
+  $('sub').textContent = 'Контракт ' + dm(D(st.signOn)) + ' – ' + dm(D(st.signOff)) + ' · дома с ' + dm(r.arrive) + ' · отпуск до ' + dm(r.vacEnd);
+  const f = $('free'); f.textContent = money(r.free); f.className = r.free >= 0 ? 'pos' : 'neg';
+  $('freeSub').textContent = 'после всех платежей до ' + dm(r.vacEnd) + ' и запаса';
+  $('arrL').textContent = 'К приезду ' + dm(r.arrive);
+  const a = $('arr'); a.textContent = money(r.atArr); a.className = r.atArr >= 0 ? '' : 'neg';
+  $('setL').textContent = 'Расчёт Marlow ~' + dm(r.settleDate);
+  $('set').textContent = money(r.settle);
+  $('need').textContent = money(r.need);
+  $('resL').textContent = 'Запас на ' + (st.reserve||0) + ' мес.';
+  $('res').textContent = money(r.reserve);
+  const lc = $('loanCard');
+  if (!(st.debt > 0)) lc.hidden = true;
+  else {
+    lc.hidden = false;
+    lc.innerHTML = '<small>Кредит Дарины</small><b style="display:block;font-size:22px;margin:3px 0" class="org">' + money(st.debt) + ' → ' + money(r.debtLeft) + '</b><small>' +
+      (r.debtDone ? 'закрыт переводом ' + dm(r.debtDone) : (r.debtLeft > 0 ? 'останется после отмеченных месяцев' : '')) + '</small>';
+  }
+  const w = [];
+  if (r.minC < 0) w.push('Дома не хватит ' + money(-r.minC) + ' к ' + dm(r.minT) + '.');
+  if (r.negMonth) w.push('Переводы больше заработка: баланс Marlow уходит в минус в ' + MN[r.negMonth.m] + ' (' + money(r.negMonth.bal) + '). Разницу вычтут из отпускных или урежут перевод.');
+  $('warn').hidden = !w.length; $('warn').innerHTML = w.map(x => '<p>' + x + '</p>').join('');
+
+  // по месяцам
+  const byM = {};
+  for (const e of r.ev){ const x = new Date(e.t), k = ymk(x.getUTCFullYear(), x.getUTCMonth()); (byM[k] = byM[k] || []).push(e); }
+  const rowBy = {}; r.rows.forEach(x => rowBy[x.key] = x);
+  const keys = [...new Set([...r.rows.map(x => x.key), ...Object.keys(byM)])].sort();
+  let html = '', last = st.home || 0;
+  for (const k of keys){
+    const [yy, mo] = k.split('-').map(Number), row = rowBy[k], evs = byM[k] || [];
+    if (evs.length) last = evs[evs.length-1].bal;
+    const isArr = ymk(new Date(r.arrive).getUTCFullYear(), new Date(r.arrive).getUTCMonth()) === k;
+    let h = '<div class="mh"><b>' + mname(yy, mo-1) + (row && row.loan ? '<span class="tag">кредит</span>' : '') + (isArr ? '<span class="tag home">дома ' + dm(r.arrive) + '</span>' : '') + '</b><span class="' + (last < 0 ? 'neg' : '') + '">' + money(last) + '</span></div>';
+    if (row){
+      h += '<div class="ev"><i>Заработок' + (row.board ? ' · ' + row.board + ' дн.' : '') + '</i><i>' + money(row.earned) + '</i></div>';
+      h += '<div class="ev"><i>Дарине ' + money(row.d).replace(' $','') + ' · себе ' + money(row.me) + '</i><i class="' + (row.bal < -0.5 ? 'neg' : '') + '">Marlow ' + money(row.bal) + '</i></div>';
+    }
+    for (const e of evs){
+      if (e.n === 'Перевод Marlow') continue;
+      h += '<div class="ev"><i>' + dm(e.t) + ' ' + e.n + '</i><i class="' + (e.a > 0 ? 'pos' : '') + '">' + sgn(e.a) + '</i></div>';
+    }
+    html += row ? '<button class="month" data-m="' + k + '">' + h + '</button>' : '<div class="month">' + h + '</div>';
+  }
+  $('months').innerHTML = html;
+  document.querySelectorAll('#months [data-m]').forEach(b => b.onclick = () => openSheet(b.dataset.m));
+
+  document.querySelectorAll('[data-k]').forEach(i => { if (document.activeElement !== i) i.value = st[i.dataset.k]; });
+  $('leaveEnd').setAttribute('aria-pressed', st.leaveAtEnd);
+  const n = Math.round((D(st.signOff) - D(st.signOn)) / (30.4*DAY));
+  document.querySelectorAll('#len button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === n));
+  scrollTo(0, keepY);
+}
+
+document.querySelectorAll('[data-k]').forEach(i => i.addEventListener('input', () => {
+  const k = i.dataset.k;
+  if (i.hasAttribute('data-n')){ const v = parseFloat(String(i.value).replace(',', '.').replace(/\s/g, '')); st[k] = isNaN(v) ? 0 : v; }
+  else { if (!ok(i.value)) return; st[k] = i.value; }
+  save(); render();
+}));
+$('leaveEnd').onclick = () => { st.leaveAtEnd = !st.leaveAtEnd; save(); render(); };
+document.querySelectorAll('#len button').forEach(b => b.onclick = () => {
+  st.signOff = iso(addMonths(D(st.signOn), +b.dataset.n) - 3*DAY); save(); render();
+});
+
+let cur = null;
+function openSheet(k){
+  cur = k;
+  const r = calc().rows.find(x => x.key === k);
+  const [y, m] = k.split('-').map(Number);
+  $('shT').textContent = mname(y, m-1);
+  $('mD').value = Math.round(r.d); $('mMe').value = Math.round(r.me);
+  $('mLoan').setAttribute('aria-pressed', r.loan);
+  $('shade').classList.add('on'); $('sheet').classList.add('on');
+}
+function closeSheet(){ $('shade').classList.remove('on'); $('sheet').classList.remove('on'); cur = null; }
+$('shX').onclick = closeSheet; $('shade').onclick = closeSheet;
+$('mLoan').onclick = () => { const b = $('mLoan'); b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); };
+$('mOk').onclick = () => {
+  const num = v => { const x = parseFloat(String(v).replace(',', '.')); return isNaN(x) ? 0 : x; };
+  st.months[cur] = {d:num($('mD').value), me:num($('mMe').value), loan:$('mLoan').getAttribute('aria-pressed') === 'true'};
+  save(); closeSheet(); render();
+};
+$('mDef').onclick = () => { delete st.months[cur]; save(); closeSheet(); render(); };
+let sy = null;
+$('sheet').addEventListener('touchstart', e => { sy = e.touches[0].clientY; }, {passive:true});
+$('sheet').addEventListener('touchend', e => { if (sy !== null && e.changedTouches[0].clientY - sy > 80) closeSheet(); sy = null; });
+
+$('bSave').onclick = () => {
+  const blob = new Blob([JSON.stringify(st, null, 1)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'otpusk-' + iso(today()) + '.json'; a.click();
+};
+$('bLoad').onclick = () => $('file').click();
+$('file').onchange = async () => {
+  const f = $('file').files[0]; if (!f) return;
+  try { st = Object.assign(JSON.parse(JSON.stringify(DEF)), JSON.parse(await f.text())); save(); render(); $('bLoad').textContent = 'Восстановлено ✓'; }
+  catch (e) { $('bLoad').textContent = 'Файл не подошёл'; }
+  setTimeout(() => $('bLoad').textContent = 'Восстановить из копии', 2500);
+};
+let armed = false;
+$('bReset').onclick = () => {
+  if (!armed){ armed = true; $('bReset').textContent = 'Нажми ещё раз, чтобы сбросить'; setTimeout(() => { armed = false; $('bReset').textContent = 'Сбросить к контракту'; }, 3000); return; }
+  st = JSON.parse(JSON.stringify(DEF)); save(); armed = false; $('bReset').textContent = 'Сбросить к контракту'; render();
+};
+
+if (PREVIEW) { $('pv').hidden = false; }
+else if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); }
+render();
+</script>
+</body>
+</html>
