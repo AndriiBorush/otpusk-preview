@@ -64,6 +64,10 @@ h3{font-size:13px;color:var(--muted);margin:22px 4px 8px;font-weight:600;text-tr
 .btn{display:block;width:100%;text-align:center;padding:13px;border-radius:12px;background:var(--chip);font-weight:600;margin-top:10px}
 .btn.accent{background:var(--accent);color:#0f1115}
 .btn.danger{color:var(--red)}
+.cat{display:grid;grid-template-columns:1fr 104px 28px;gap:8px;align-items:center;margin-bottom:8px}
+.cat .x{width:28px;height:28px;line-height:28px;font-size:16px}
+.sum{display:flex;justify-content:space-between;font-weight:600;margin-top:6px;font-variant-numeric:tabular-nums}
+.add{color:var(--accent);font-weight:600;padding:8px 0}
 .note{font-size:12px;color:var(--muted);margin:8px 4px 0;line-height:1.45}
 #shade{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
 #shade.on{opacity:1;pointer-events:auto}
@@ -90,8 +94,12 @@ h3{font-size:13px;color:var(--muted);margin:22px 4px 8px;font-weight:600;text-tr
   <div class="card"><small>Платежи в отпуске</small><b id="need">—</b></div>
   <div class="card"><small id="resL">Запас на 1 мес.</small><b id="res">—</b></div>
 </div>
+<div class="card" id="maxCard" style="text-align:center"></div>
 <div class="card" id="loanCard" style="text-align:center"></div>
 <div class="card warn" id="warn" hidden></div>
+
+<h3>Бюджет отпуска</h3>
+<div class="card" id="cats"></div>
 
 <h3>По месяцам</h3>
 <div class="card list" id="months"></div>
@@ -172,6 +180,7 @@ h3{font-size:13px;color:var(--muted);margin:22px 4px 8px;font-weight:600;text-tr
     <div class="f"><label>Дарине, $</label><input inputmode="decimal" id="mD"></div>
     <div class="f"><label>Себе, $</label><input inputmode="decimal" id="mMe"></div>
   </div>
+  <p class="note" id="mMax" style="margin:10px 4px 0"></p>
   <div class="line"><span>Перевод Дарине — на кредит</span><button class="switch" id="mLoan" aria-label="На кредит"></button></div>
   <button class="btn accent" id="mOk">Готово</button>
   <button class="btn" id="mDef">Как в остальные месяцы</button>
@@ -186,6 +195,7 @@ const DEF = {
   allotD:2350, allotMe:600, onboard:30,
   mortgage:573, mortDay:1, util:100, utilDay:3, debt:4000,
   home:0, liveSea:0, liveHome:600, vacEnd:'2027-06-12', reserve:1,
+  cats:[{n:'Поездка',a:0},{n:'Подарки',a:0},{n:'Рестораны',a:0}],
   months:{'2026-11':{d:1450,me:0},'2026-12':{loan:true},'2027-01':{loan:true}}
 };
 let st;
@@ -230,10 +240,11 @@ function calc(){
     const d = ov.d != null ? ov.d : (isLast ? 0 : st.allotD);
     const mine = ov.me != null ? ov.me : (isLast ? 0 : st.allotMe);
     const onb = board > 0 ? st.onboard : 0;
+    const max = Math.max(0, bal + earned + (st.leaveAtEnd ? 0 : leaveM) - onb);
     bal += earned + (st.leaveAtEnd ? 0 : leaveM) - d - mine - onb;
     leaveAcc += leaveM;
     if (bal < -0.5 && !negMonth) negMonth = {y, m, bal};
-    rows.push({key, y, m, board, travel, earned, leaveM, d, me:mine, onb, bal, loan:!!ov.loan, end:me});
+    rows.push({key, y, m, max, board, travel, earned, leaveM, d, me:mine, onb, bal, loan:!!ov.loan, end:me});
     if (isLast) break;
     m++; if (m > 11) { m = 0; y++; }
   }
@@ -299,6 +310,17 @@ function render(){
   $('need').textContent = money(r.need);
   $('resL').textContent = 'Запас на ' + (st.reserve||0) + ' мес.';
   $('res').textContent = money(r.reserve);
+  const nowK = ymk(new Date(r.now).getUTCFullYear(), new Date(r.now).getUTCMonth());
+  const cr = r.rows.find(x => x.key === nowK) || r.rows.find(x => x.end >= r.now);
+  const mc = $('maxCard');
+  if (!cr) mc.hidden = true;
+  else {
+    mc.hidden = false;
+    const over = cr.d + cr.me - cr.max;
+    mc.innerHTML = '<small>Максимум allotment за ' + MN[cr.m] + '</small><b style="display:block;font-size:22px;margin:3px 0">' + money(cr.max) + '</b><small class="' + (over > 0.5 ? 'neg' : '') + '">' +
+      (over > 0.5 ? 'сейчас стоит ' + money(cr.d + cr.me) + ' — больше на ' + money(over) : 'стоит ' + money(cr.d + cr.me) + ', на балансе Marlow останется ' + money(-over)) + '</small>';
+  }
+  renderCats(r.free);
   const lc = $('loanCard');
   if (!(st.debt > 0)) lc.hidden = true;
   else {
@@ -324,7 +346,7 @@ function render(){
     let h = '<div class="mh"><b>' + mname(yy, mo-1) + (row && row.loan ? '<span class="tag">кредит</span>' : '') + (isArr ? '<span class="tag home">дома ' + dm(r.arrive) + '</span>' : '') + '</b><span class="' + (last < 0 ? 'neg' : '') + '">' + money(last) + '</span></div>';
     if (row){
       h += '<div class="ev"><i>Заработок' + (row.board ? ' · ' + row.board + ' дн.' : '') + '</i><i>' + money(row.earned) + '</i></div>';
-      h += '<div class="ev"><i>Дарине ' + money(row.d).replace(' $','') + ' · себе ' + money(row.me) + '</i><i class="' + (row.bal < -0.5 ? 'neg' : '') + '">Marlow ' + money(row.bal) + '</i></div>';
+      h += '<div class="ev"><i>Дарине ' + money(row.d).replace(' $','') + ' · себе ' + money(row.me) + '</i><i class="' + (row.bal < -0.5 ? 'neg' : '') + '">Marlow ' + money(row.bal) + '</i></div>' + (row.board ? '<div class="ev"><i>Максимум allotment</i><i>' + money(row.max) + '</i></div>' : '');
     }
     for (const e of evs){
       if (e.n === 'Перевод Marlow') continue;
@@ -353,6 +375,26 @@ document.querySelectorAll('#len button').forEach(b => b.onclick = () => {
   st.signOff = iso(addMonths(D(st.signOn), +b.dataset.n) - 3*DAY); save(); render();
 });
 
+function renderCats(free){
+  const box = $('cats');
+  if (box.contains(document.activeElement)) { updCatSum(free); return; }
+  box.innerHTML = st.cats.map((c, i) => '<div class="cat"><input data-ci="' + i + '" data-f="n" value="' + String(c.n).replace(/"/g, '&quot;') + '" placeholder="Категория"><input data-ci="' + i + '" data-f="a" inputmode="decimal" value="' + (c.a || '') + '" placeholder="0 $"><button class="x" data-del="' + i + '" aria-label="Убрать">×</button></div>').join('') +
+    '<button class="add" id="catAdd">＋ Категория</button><div class="sum"><span>Распределено</span><span id="catT"></span></div><div class="sum"><span>Осталось свободно</span><span id="catL"></span></div>';
+  box.querySelectorAll('input').forEach(i => i.addEventListener('input', () => {
+    const c = st.cats[+i.dataset.ci];
+    if (i.dataset.f === 'n') c.n = i.value; else { const v = parseFloat(i.value.replace(',', '.')); c.a = isNaN(v) ? 0 : v; }
+    save(); render();
+  }));
+  box.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { st.cats.splice(+b.dataset.del, 1); save(); render(); });
+  $('catAdd').onclick = () => { st.cats.push({n:'', a:0}); save(); render(); const ins = box.querySelectorAll('input[data-f="n"]'); ins[ins.length-1].focus(); };
+  updCatSum(free);
+}
+function updCatSum(free){
+  const t = st.cats.reduce((s, c) => s + (c.a || 0), 0), left = free - t;
+  $('catT').textContent = money(t);
+  const l = $('catL'); l.textContent = money(left); l.className = left < 0 ? 'neg' : 'pos';
+}
+
 let cur = null;
 function openSheet(k){
   cur = k;
@@ -361,6 +403,7 @@ function openSheet(k){
   $('shT').textContent = mname(y, m-1);
   $('mD').value = Math.round(r.d); $('mMe').value = Math.round(r.me);
   $('mLoan').setAttribute('aria-pressed', r.loan);
+  $('mMax').textContent = 'Максимум в этом месяце: ' + money(r.max) + ' (чтобы баланс Marlow не ушёл в минус)';
   $('shade').classList.add('on'); $('sheet').classList.add('on');
 }
 function closeSheet(){ $('shade').classList.remove('on'); $('sheet').classList.remove('on'); cur = null; }
