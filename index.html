@@ -102,6 +102,21 @@ h3{font-size:13px;color:var(--muted);margin:22px 4px 8px;font-weight:600;text-tr
 .x{width:32px;height:32px;border-radius:50%;background:var(--chip);text-align:center;font-size:18px;line-height:32px;color:var(--muted)}
 .grab{width:38px;height:5px;border-radius:3px;background:#3a3f4b;margin:0 auto 10px}
 #pdfImg{width:100%;border-radius:8px;display:block;background:#fff}
+.db{background:var(--accent)}
+.atbl .ar{display:grid;grid-template-columns:84px 1fr 1fr 40px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.atbl .ar:last-child{border-bottom:0}
+.atbl .ar b{font-size:14px;font-weight:600;text-transform:capitalize}
+.atbl .ar small{display:block;font-size:11px}
+.atbl .hd{font-size:11px;color:var(--muted);padding:0 0 4px;border-bottom:1px solid var(--line)}
+.atbl input{padding:9px 10px}
+.lk{width:40px;height:36px;border-radius:10px;border:1px solid var(--line);font-size:11px;color:var(--muted);text-align:center}
+.lk[aria-pressed="true"]{background:rgba(255,180,84,.18);border-color:rgba(255,180,84,.5);color:var(--orange)}
+.vr{display:grid;grid-template-columns:1fr 110px;gap:10px;align-items:center;padding:7px 0}
+.vm{padding:12px 0;border-bottom:1px solid var(--line)}
+.vm:last-child{border-bottom:0}
+.vm .mh b{text-transform:none}
+.vm .ev.tot{color:var(--text);font-weight:600;margin-top:6px}
+.seg.five{grid-template-columns:repeat(5,1fr)}
 </style>
 </head>
 <body>
@@ -126,17 +141,18 @@ h3{font-size:13px;color:var(--muted);margin:22px 4px 8px;font-weight:600;text-tr
 <div class="card warn" id="warn" hidden></div>
 <button class="btn accent" id="bPdf" style="margin:0 0 4px">PDF для Дарины</button>
 
-<h3>Бюджет отпуска</h3>
-<div class="card" id="cats"></div>
+<h3>Отпуск по месяцам</h3>
+<div class="card list" id="vac"></div>
+<button class="card" id="budSum" style="display:block;width:100%;text-align:left"></button>
 
-<h3>По месяцам</h3>
+<h3>Все месяцы</h3>
 <div class="seg two" id="view" style="margin-bottom:12px"><button data-v="list">Список</button><button data-v="cal">Календарь</button></div>
 <div id="viewList">
   <div class="card list" id="months"></div>
-  <p class="note">Нажми на месяц рейса, чтобы поменять переводы и отметить «на кредит».</p>
+  <p class="note">Нажми на месяц рейса, чтобы поменять allotment и отметку «кредит».</p>
 </div>
 <div id="viewCal" hidden>
-  <div class="legend"><span><i style="background:rgba(108,140,255,.45)"></i>рейс</span><span><i style="background:rgba(255,180,84,.45)"></i>дорога</span><span><i style="background:rgba(52,199,123,.45)"></i>дома</span><span><i class="dg" style="border-radius:50%"></i>приход</span><span><i class="dr" style="border-radius:50%"></i>платёж</span><span><i class="do" style="border-radius:50%"></i>кредит</span></div>
+  <div class="legend"><span><i style="background:rgba(108,140,255,.45)"></i>рейс</span><span><i style="background:rgba(255,180,84,.45)"></i>дорога</span><span><i style="background:rgba(52,199,123,.45)"></i>дома</span><span><i class="dg" style="border-radius:50%"></i>приход</span><span><i class="dr" style="border-radius:50%"></i>платёж</span><span><i class="do" style="border-radius:50%"></i>кредит</span><span><i class="db" style="border-radius:50%"></i>Дарине</span></div>
   <div id="cal"></div>
   <p class="note">Нажми на день — покажу, что в этот день приходит и уходит.</p>
 </div>
@@ -161,15 +177,44 @@ h3{font-size:13px;color:var(--muted);margin:22px 4px 8px;font-weight:600;text-tr
 
 <h3>Отпуск</h3>
 <div class="card">
-  <div class="grid">
-    <div class="f"><label>Отпуск до</label><input type="date" data-k="vacEnd"></div>
+  <label class="muted" style="display:block;margin:0 0 6px 4px;font-size:12px">Сколько месяцев дома</label>
+  <div class="seg five" id="vlen"><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button></div>
+  <div class="grid" style="margin-top:10px">
     <div class="f"><label>Запас, месяцев</label><input inputmode="numeric" data-k="reserve" data-n></div>
-    <div class="f full"><label>Дома на счетах сейчас, $</label><input inputmode="decimal" data-k="home" data-n></div>
-    <div class="f"><label>Жизнь, пока в рейсе, $/мес</label><input inputmode="decimal" data-k="liveSea" data-n></div>
     <div class="f"><label>Жизнь дома, $/мес</label><input inputmode="decimal" data-k="liveHome" data-n></div>
   </div>
   <p class="note" id="vacNote"></p>
 </div>
+
+<h3>Деньги сейчас</h3>
+<div class="card">
+  <div class="grid">
+    <div class="f"><label>У меня на карте, $</label><input inputmode="decimal" data-k="home" data-n></div>
+    <div class="f"><label>У Дарины, $</label><input inputmode="decimal" data-k="hers" data-n></div>
+    <div class="f full"><label>Жизнь Дарины, пока я в рейсе, $/мес (с её денег)</label><input inputmode="decimal" data-k="liveSea" data-n></div>
+  </div>
+  <div class="line"><span>Деньги у Дарины тоже на отпуск</span><button class="switch" id="countHers" aria-label="Деньги у Дарины тоже на отпуск"></button></div>
+  <p class="note">Включено — считаем общие деньги (твоя карта + у Дарины). Выключено — только твоя карта, а всё, что уходит Дарине, считается её тратами.</p>
+</div>
+
+<h3>Переводы Дарине в отпуске, $</h3>
+<div class="card" id="vacTr"></div>
+
+<h3>Allotment по месяцам, $</h3>
+<div class="card atbl" id="allot"></div>
+<p class="note">Пусто — берётся обычная сумма ниже. «Кр» — перевод Дарине идёт на кредит. Больше максимума не уйдёт: урезается сначала «себе», потом Дарине.</p>
+
+<h3>Обычный allotment, $/мес</h3>
+<div class="card">
+  <div class="grid three">
+    <div class="f"><label>Дарине</label><input inputmode="decimal" data-k="allotD" data-n></div>
+    <div class="f"><label>Себе</label><input inputmode="decimal" data-k="allotMe" data-n></div>
+    <div class="f"><label>На борту</label><input inputmode="decimal" data-k="onboard" data-n></div>
+  </div>
+</div>
+
+<h3>Бюджет отпуска</h3>
+<div class="card" id="cats"></div>
 
 <h3>Зарплата в месяц, $</h3>
 <div class="card">
@@ -182,17 +227,7 @@ h3{font-size:13px;color:var(--muted);margin:22px 4px 8px;font-weight:600;text-tr
   <p class="note">Месяц = 30 дней. Дни дороги — только база.</p>
 </div>
 
-<h3>Переводы в месяц, $</h3>
-<div class="card">
-  <div class="grid three">
-    <div class="f"><label>Дарине</label><input inputmode="decimal" data-k="allotD" data-n></div>
-    <div class="f"><label>Себе</label><input inputmode="decimal" data-k="allotMe" data-n></div>
-    <div class="f"><label>На борту</label><input inputmode="decimal" data-k="onboard" data-n></div>
-  </div>
-  <p class="note">Приходят в конце месяца. Если перевод больше, чем есть на балансе Marlow, он урезается до максимума: сначала «себе», потом Дарине. Остаток и отпускные приходят расчётом после списания.</p>
-</div>
-
-<h3>Обязательные платежи</h3>
+<h3>Обязательные платежи (с моей карты)</h3>
 <div class="card">
   <div class="grid">
     <div class="f"><label>Ипотека, $</label><input inputmode="decimal" data-k="mortgage" data-n></div>
@@ -210,7 +245,7 @@ h3{font-size:13px;color:var(--muted);margin:22px 4px 8px;font-weight:600;text-tr
   <input type="file" id="file" accept=".json,application/json" hidden>
   <button class="btn danger" id="bReset">Сбросить к контракту</button>
 </div>
-<p class="note" style="text-align:center">Версия 1.1</p>
+<p class="note" style="text-align:center">Версия 1.2</p>
 </section>
 </div>
 
@@ -249,7 +284,8 @@ const DEF = {
   base:1810, ot:905, leave:724, leaveAtEnd:true,
   allotD:2350, allotMe:600, onboard:30,
   mortgage:573, mortDay:1, util:100, utilDay:3, debt:4000,
-  home:0, liveSea:0, liveHome:600, vacEnd:'2027-06-12', reserve:1,
+  home:0, hers:0, countHers:true, liveSea:0, liveHome:600, vacMonths:4, reserve:1,
+  vacD:{},
   cats:[{n:'Поездка',a:0},{n:'Подарки',a:0},{n:'Рестораны',a:0}],
   months:{'2026-11':{d:1450,me:0},'2026-12':{loan:true},'2027-01':{loan:true}}
 };
@@ -257,6 +293,7 @@ const clone = o => JSON.parse(JSON.stringify(o));
 let st, ui = {tab:'now', view:'list'};
 try { st = Object.assign(clone(DEF), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { st = clone(DEF); }
 try { ui = Object.assign(ui, JSON.parse(localStorage.getItem(UIKEY) || '{}')); } catch (e) {}
+delete st.vacEnd;
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
 function saveUi(){ try { localStorage.setItem(UIKEY, JSON.stringify(ui)); } catch (e) {} }
 
@@ -268,18 +305,23 @@ const dm = t => { const x = new Date(t); return String(x.getUTCDate()).padStart(
 const dmy = t => dm(t) + '.' + new Date(t).getUTCFullYear();
 const ymk = (y,m) => y + '-' + String(m+1).padStart(2,'0');
 const MN = ['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+const MS = ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
 const MG = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
 const longD = t => { const x = new Date(t); return x.getUTCDate() + ' ' + MG[x.getUTCMonth()]; };
 const mname = (y,m) => MN[m] + (y !== new Date().getFullYear() ? ' ' + y : '');
 const money = v => (v < 0 ? '−' : '') + Math.round(Math.abs(v)).toLocaleString('ru-RU') + ' $';
 const sgn = v => (v > 0 ? '+' : '') + money(v);
+const num = v => { const x = parseFloat(String(v).replace(',', '.').replace(/\s/g, '')); return isNaN(x) ? 0 : x; };
 const addMonths = (t, n) => { const x = new Date(t); return Date.UTC(x.getUTCFullYear(), x.getUTCMonth()+n, x.getUTCDate()); };
 const today = () => { const n = new Date(); return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()); };
 const plural = (n, a, b, c) => { n = Math.abs(n) % 100; const k = n % 10; return (n > 10 && n < 20) ? c : k === 1 ? a : (k >= 2 && k <= 4) ? b : c; };
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 function calc(){
   const out = D(st.travelOut), on = D(st.signOn), off = D(st.signOff);
-  const arrive = off + (st.travelHome||0)*DAY, vacEnd = D(st.vacEnd), now = today();
+  const arrive = off + (st.travelHome||0)*DAY, now = today();
+  const N = Math.max(1, Math.round(st.vacMonths || 4));
+  const vacEnd = addMonths(arrive, N) - DAY;
   const rate = (st.base + st.ot)/30, baseDay = st.base/30, leaveDay = st.leave/30;
   const rows = [];
   let bal = 0, leaveAcc = 0;
@@ -308,57 +350,85 @@ function calc(){
     const cut = wantD + wantMe - d - mine;
     bal += earned + (st.leaveAtEnd ? 0 : leaveM) - d - mine - onb;
     leaveAcc += leaveM;
-    rows.push({key, y, m, max, board, travel, earned, leaveM, d, me:mine, cut, onb, bal, loan:!!ov.loan, end:me, last:isLast});
+    rows.push({key, y, m, max, board, travel, earned, leaveM, d, me:mine, wantD, wantMe, cut, onb, bal, loan:!!ov.loan, end:me, last:isLast});
     if (isLast) break;
     m++; if (m > 11) { m = 0; y++; }
   }
   const settle = bal + (st.leaveAtEnd ? leaveAcc : 0);
   const settleDate = off + (st.settleDays||0)*DAY;
 
-  // события дома: + переводы, − кредит, ипотека, коммуналка, жизнь, + расчёт
+  // события: w — чей кошелёк (me — моя карта, her — у Дарины, tr — с моей карты Дарине)
   const ev = [];
   let debt = st.debt || 0, debtDone = null;
   for (const r of rows){
     if (r.end < now) continue;
-    if (r.d + r.me > 0) ev.push({t:r.end, a:r.d + r.me, n:'Перевод Marlow', k:'in'});
+    if (r.me > 0) ev.push({t:r.end, a:r.me, n:'Allotment себе', k:'in', w:'me'});
+    if (r.d > 0) ev.push({t:r.end, a:r.d, n:'Allotment Дарине', k:'in', w:'her'});
     if (r.loan && debt > 0 && r.d > 0){
       const p = Math.min(debt, r.d); debt -= p;
-      ev.push({t:r.end, a:-p, n:'На кредит', k:'loan'});
+      ev.push({t:r.end, a:-p, n:'На кредит', k:'loan', w:'her'});
       if (debt <= 0.5 && !debtDone) debtDone = r.end;
     }
   }
-  if (settleDate >= now && settle !== 0) ev.push({t:settleDate, a:settle, n:'Расчёт Marlow', k:'in'});
+  if (settleDate >= now && settle !== 0) ev.push({t:settleDate, a:settle, n:'Расчёт Marlow', k:'in', w:'me'});
   const tn = new Date(now);
-  let yy = tn.getUTCFullYear(), mm = tn.getUTCMonth(), nMort = 0, nUtil = 0;
-  for (let g = 0; g < 36; g++){
+  let yy = tn.getUTCFullYear(), mm = tn.getUTCMonth();
+  for (let g = 0; g < 40; g++){
     const first = Date.UTC(yy,mm,1);
     if (first > vacEnd) break;
     const md = Date.UTC(yy,mm,Math.min(st.mortDay||1,28)), ud = Date.UTC(yy,mm,Math.min(st.utilDay||1,28));
-    if (md > now && md <= vacEnd && st.mortgage){ ev.push({t:md, a:-st.mortgage, n:'Ипотека', k:'must'}); if (md >= arrive) nMort++; }
-    if (ud > now && ud <= vacEnd && st.util){ ev.push({t:ud, a:-st.util, n:'Коммуналка', k:'must'}); if (ud >= arrive) nUtil++; }
-    if (first > now){
-      const v = first >= arrive ? st.liveHome : st.liveSea;
-      if (v) ev.push({t:first, a:-v, n:'Жизнь', k:'must'});
-    }
+    if (md > now && md <= vacEnd && st.mortgage) ev.push({t:md, a:-st.mortgage, n:'Ипотека', k:'must', w:'me'});
+    if (ud > now && ud <= vacEnd && st.util) ev.push({t:ud, a:-st.util, n:'Коммуналка', k:'must', w:'me'});
+    if (first > now && first < arrive && st.liveSea) ev.push({t:first, a:-st.liveSea, n:'Жизнь Дарины', k:'must', w:'her'});
     mm++; if (mm > 11) { mm = 0; yy++; }
   }
-  // жизнь дома в месяц приезда — по дням до конца месяца
-  const ad = new Date(arrive), aEnd = Date.UTC(ad.getUTCFullYear(), ad.getUTCMonth()+1, 0);
-  const restDays = Math.min(30, Math.round((Math.min(aEnd, vacEnd) - arrive)/DAY) + 1);
-  if (arrive > now && st.liveHome && restDays > 0) ev.push({t:arrive, a:-st.liveHome*restDays/30, n:'Жизнь (' + restDays + ' дн.)', k:'must'});
-  ev.sort((a,b) => a.t - b.t || b.a - a.a);
-  let cash = st.home || 0, atArr = null, minC = cash, minT = now, need = 0, live = 0;
-  for (const e of ev){
-    if (atArr === null && e.t >= arrive) atArr = cash;
-    cash += e.a; e.bal = cash;
-    if (cash < minC) { minC = cash; minT = e.t; }
-    if (e.t >= arrive && e.k === 'must'){ need -= e.a; if (/^Жизнь/.test(e.n)) live -= e.a; }
+  const periods = [];
+  for (let i = 0; i < N; i++){
+    const ps = addMonths(arrive, i), pe = addMonths(arrive, i+1) - DAY;
+    periods.push({i, ps, pe});
+    if (ps >= now && st.liveHome) ev.push({t:ps, a:-st.liveHome, n:'Жизнь дома', k:'must', w:'me'});
+    const tr = num((st.vacD || {})[i]);
+    if (ps >= now && tr > 0) ev.push({t:ps, a:tr, n:'Дарине с карты', k:'tr', w:'tr'});
   }
-  if (atArr === null) atArr = cash;
+  ev.sort((a,b) => a.t - b.t || b.a - a.a);
+
+  const H = !!st.countHers;
+  // как событие меняет «деньги на отпуск»
+  const eff = e => e.w === 'me' ? e.a : e.w === 'her' ? (H ? e.a : 0) : (H ? 0 : -e.a);
+  let me = st.home || 0, her = st.hers || 0;
+  const tot = () => me + (H ? her : 0);
+  let atArr = null, minMe = me, minMeT = now, minHer = her, minHerT = now, need = 0;
+  for (const e of ev){
+    if (atArr === null && e.t >= arrive) atArr = tot();
+    e.before = tot();
+    if (e.w === 'me') me += e.a; else if (e.w === 'her') her += e.a; else { me -= e.a; her += e.a; }
+    e.bal = tot(); e.eff = eff(e); e.me = me; e.her = her;
+    if (me < minMe){ minMe = me; minMeT = e.t; }
+    if (her < minHer){ minHer = her; minHerT = e.t; }
+    if (e.t >= arrive && e.t <= vacEnd && e.eff < 0 && e.k !== 'loan') need -= e.eff;
+  }
+  if (atArr === null) atArr = tot();
+  const end = tot();
   const reserve = (st.reserve||0) * ((st.mortgage||0) + (st.util||0) + (st.liveHome||0));
+  const free = end - reserve, perMonth = free / N;
+  // по месяцам отпуска
+  let startBal = atArr;
+  for (const p of periods){
+    const es = ev.filter(e => e.t >= p.ps && e.t <= p.pe && e.t >= arrive);
+    p.start = startBal;
+    p.must = -es.filter(e => (e.n === 'Ипотека' || e.n === 'Коммуналка')).reduce((s, e) => s + e.eff, 0);
+    p.live = -es.filter(e => e.n === 'Жизнь дома').reduce((s, e) => s + e.eff, 0);
+    p.tr = es.filter(e => e.k === 'tr').reduce((s, e) => s + e.a, 0);
+    p.trCost = -es.filter(e => e.k === 'tr').reduce((s, e) => s + e.eff, 0);
+    p.inc = es.filter(e => e.eff > 0).reduce((s, e) => s + e.eff, 0);
+    p.spend = perMonth;
+    // если тратить по «можно потратить» каждый месяц: начало = остаток прошлого месяца
+    p.left = p.start + es.reduce((s, e) => s + e.eff, 0) - perMonth;
+    startBal = p.left;
+  }
   const cuts = rows.filter(r => r.cut > 0.5);
-  return {rows, ev, settle, settleDate, arrive, vacEnd, atArr, end:cash, need, live, nMort, nUtil, reserve, free:cash - reserve,
-          minC, minT, cuts, debtLeft:debt, debtDone, now, on, off, out};
+  return {rows, ev, periods, N, settle, settleDate, arrive, vacEnd, atArr, end, need, reserve, free, perMonth,
+          minMe, minMeT, minHer, minHerT, cuts, debtLeft:debt, debtDone, now, on, off, out, H};
 }
 
 const $ = id => document.getElementById(id);
@@ -367,9 +437,9 @@ let selDay = null;
 function render(){
   const keepY = scrollY;
   const r = calc();
-  $('sub').textContent = 'Рейс ' + dm(r.on) + ' – ' + dm(r.off) + ' · дома с ' + dm(r.arrive) + ' · отпуск до ' + dm(r.vacEnd);
+  $('sub').textContent = 'Рейс ' + dm(r.on) + ' – ' + dm(r.off) + ' · дома ' + dm(r.arrive) + ' – ' + dm(r.vacEnd) + ' (' + r.N + ' мес.)';
   const f = $('free'); f.textContent = money(r.free); f.className = r.free >= 0 ? 'pos' : 'neg';
-  $('freeSub').textContent = 'после всех платежей до ' + dm(r.vacEnd) + ' и запаса';
+  $('freeSub').innerHTML = '≈ <b style="display:inline;font-size:15px;color:var(--text)">' + money(r.perMonth) + '</b> на каждый из ' + r.N + ' мес.<br>после ипотеки, коммуналки, жизни и запаса';
   $('arrL').textContent = 'К приезду ' + dm(r.arrive);
   const a = $('arr'); a.textContent = money(r.atArr); a.className = r.atArr >= 0 ? '' : 'neg';
   $('setL').textContent = 'Расчёт Marlow ~' + dm(r.settleDate);
@@ -386,7 +456,7 @@ function render(){
     mc.hidden = false;
     const left = cr.max - cr.d - cr.me;
     mc.innerHTML = '<small>Максимум allotment за ' + MN[cr.m] + '</small><b class="big">' + money(cr.max) + '</b><small>' +
-      (cr.cut > 0.5 ? 'хотел ' + money(cr.d + cr.me + cr.cut) + ' — урезано до максимума' : 'стоит ' + money(cr.d + cr.me) + ', на балансе Marlow останется ' + money(left)) + '</small>';
+      (cr.cut > 0.5 ? 'хотел ' + money(cr.wantD + cr.wantMe) + ' — урезано до максимума' : 'стоит ' + money(cr.d + cr.me) + ', на балансе Marlow останется ' + money(left)) + '</small>';
   }
   const lc = $('loanCard');
   if (!(st.debt > 0)) lc.hidden = true;
@@ -396,22 +466,79 @@ function render(){
       (r.debtDone ? 'закрыт переводом ' + dm(r.debtDone) : 'останется после месяцев с отметкой «кредит»') + '</small>';
   }
   const w = [];
-  if (r.minC < 0) w.push('Дома не хватит ' + money(-r.minC) + ' к ' + dm(r.minT) + '. Впиши в настройках, сколько сейчас на счетах.');
-  if (r.cuts.length) w.push('Переводы урезаны, чтобы баланс Marlow не ушёл в минус: ' + r.cuts.map(x => MN[x.m] + ' −' + money(x.cut)).join(', ') + '.');
+  if (r.minMe < 0) w.push('На твоей карте не хватит ' + money(-r.minMe) + ' к ' + dm(r.minMeT) + '. Впиши в настройках, сколько сейчас на карте.');
+  if (r.minHer < 0) w.push('У Дарины не хватит ' + money(-r.minHer) + ' к ' + dm(r.minHerT) + '.');
+  if (r.cuts.length) w.push('Allotment урезан, чтобы баланс Marlow не ушёл в минус: ' + r.cuts.map(x => MN[x.m] + ' −' + money(x.cut)).join(', ') + '.');
   $('warn').hidden = !w.length; $('warn').innerHTML = w.map(x => '<p>' + x + '</p>').join('');
 
+  renderVac(r);
   renderCats(r.free);
   renderList(r);
   renderCal(r);
+  renderAllot(r);
+  renderVacTr(r);
 
   document.querySelectorAll('[data-k]').forEach(i => { if (document.activeElement !== i) i.value = st[i.dataset.k]; });
   $('leaveEnd').setAttribute('aria-pressed', st.leaveAtEnd);
+  $('countHers').setAttribute('aria-pressed', !!st.countHers);
   const n = Math.round((r.off - r.on) / (30.4*DAY));
   document.querySelectorAll('#len button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === n));
-  const vd = Math.round((r.vacEnd - r.arrive)/DAY);
-  $('vacNote').textContent = 'Дома с ' + dmy(r.arrive) + ' — ' + vd + ' ' + plural(vd,'день','дня','дней') + ' (~' + (vd/30).toFixed(1) + ' мес.). Запас — ипотека, коммуналка и жизнь на случай, если следующий рейс задержится.';
+  document.querySelectorAll('#vlen button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === r.N));
+  $('vacNote').textContent = 'Дома ' + dmy(r.arrive) + ' – ' + dmy(r.vacEnd) + '. Запас — ипотека, коммуналка и жизнь ещё на ' + (st.reserve||0) + ' мес. сверх отпуска, если следующий рейс задержится.';
   showTab();
   scrollTo(0, keepY);
+}
+
+function renderVac(r){
+  let html = '';
+  for (const p of r.periods){
+    html += '<div class="vm"><div class="mh"><b>' + (p.i+1) + '-й месяц</b><span class="muted" style="font-weight:400">' + dm(p.ps) + ' – ' + dm(p.pe) + '</span></div>' +
+      '<div class="ev"><i>' + (p.i ? 'Осталось с прошлого месяца' : 'На счетах к приезду') + '</i><i>' + money(p.start) + '</i></div>' +
+      (p.inc ? '<div class="ev"><i>Придёт (расчёт и др.)</i><i class="pos">' + sgn(p.inc) + '</i></div>' : '') +
+      '<div class="ev"><i>Ипотека и коммуналка</i><i>' + sgn(-p.must) + '</i></div>' +
+      '<div class="ev"><i>Жизнь</i><i>' + sgn(-p.live) + '</i></div>' +
+      (p.tr ? '<div class="ev"><i>Дарине с карты' + (r.H ? ' (остаётся в семье)' : '') + '</i><i>' + (r.H ? money(p.tr) : sgn(-p.tr)) + '</i></div>' : '') +
+      '<div class="ev"><i>Можно потратить на отпуск</i><i class="' + (p.spend >= 0 ? 'pos' : 'neg') + '">' + money(p.spend) + '</i></div>' +
+      '<div class="ev tot"><i>Останется после месяца</i><i class="' + (p.left < -0.5 ? 'neg' : '') + '">' + money(p.left) + '</i></div></div>';
+  }
+  html += '<p class="note" style="margin:4px 0 10px">В конце остаётся запас ' + money(r.reserve) + ' — тот самый ' + (r.N + 1) + '-й месяц.</p>';
+  $('vac').innerHTML = html;
+  const t = st.cats.reduce((s, c) => s + (c.a || 0), 0);
+  $('budSum').innerHTML = '<div class="mh"><b style="text-transform:none">Бюджет отпуска</b><span class="muted" style="font-weight:400">изменить ›</span></div>' +
+    '<div class="ev"><i>Распределено по категориям</i><i>' + money(t) + '</i></div>' +
+    st.cats.filter(c => c.a > 0).map(c => '<div class="ev"><i>· ' + esc(c.n || 'Без названия') + '</i><i>' + money(c.a) + '</i></div>').join('') +
+    '<div class="ev tot" style="color:var(--text);font-weight:600;margin-top:6px"><i>Осталось свободно</i><i class="' + (r.free - t < 0 ? 'neg' : 'pos') + '">' + money(r.free - t) + '</i></div>';
+}
+$('budSum').onclick = () => { tabY.now = scrollY; ui.tab = 'set'; saveUi(); showTab(); $('cats').scrollIntoView({block:'center'}); };
+
+function renderAllot(r){
+  const box = $('allot');
+  if (box.contains(document.activeElement)) return;
+  box.innerHTML = '<div class="ar hd"><span>Месяц</span><span>Дарине</span><span>Себе</span><span></span></div>' + r.rows.map(x => {
+    const ov = st.months[x.key] || {};
+    return '<div class="ar"><b>' + MS[x.m] + ' ' + String(x.y).slice(2) + '<small class="' + (x.cut > 0.5 ? 'neg' : 'muted') + '">' + (x.cut > 0.5 ? 'урезано ' + Math.round(x.cut) : 'макс ' + Math.round(x.max)) + '</small></b>' +
+      '<input inputmode="decimal" data-am="' + x.key + '" data-f="d" value="' + (ov.d != null ? ov.d : '') + '" placeholder="' + Math.round(x.wantD) + '">' +
+      '<input inputmode="decimal" data-am="' + x.key + '" data-f="me" value="' + (ov.me != null ? ov.me : '') + '" placeholder="' + Math.round(x.wantMe) + '">' +
+      '<button class="lk" data-lk="' + x.key + '" aria-pressed="' + !!ov.loan + '">Кр</button></div>';
+  }).join('');
+  box.querySelectorAll('[data-am]').forEach(i => i.addEventListener('input', () => {
+    const o = st.months[i.dataset.am] = st.months[i.dataset.am] || {};
+    if (i.value.trim() === '') delete o[i.dataset.f]; else o[i.dataset.f] = num(i.value);
+    save(); render();
+  }));
+  box.querySelectorAll('[data-am]').forEach(i => i.addEventListener('blur', () => setTimeout(render, 0)));
+  box.querySelectorAll('[data-lk]').forEach(b => b.onclick = () => {
+    const o = st.months[b.dataset.lk] = st.months[b.dataset.lk] || {};
+    o.loan = !o.loan; save(); render();
+  });
+}
+function renderVacTr(r){
+  const box = $('vacTr');
+  if (box.contains(document.activeElement)) return;
+  st.vacD = st.vacD || {};
+  box.innerHTML = r.periods.map(p => '<div class="vr"><span>' + (p.i+1) + '-й месяц <small class="muted">' + dm(p.ps) + ' – ' + dm(p.pe) + '</small></span><input inputmode="decimal" data-vd="' + p.i + '" value="' + (st.vacD[p.i] || '') + '" placeholder="0 $"></div>').join('') +
+    '<p class="note">Сколько переведёшь Дарине со своей карты в начале каждого месяца отпуска.</p>';
+  box.querySelectorAll('[data-vd]').forEach(i => i.addEventListener('input', () => { st.vacD[i.dataset.vd] = num(i.value); save(); render(); }));
 }
 
 function evByMonth(r){
@@ -429,7 +556,7 @@ function monthKeys(r){
 function renderList(r){
   const byM = evByMonth(r), rowBy = {}; r.rows.forEach(x => rowBy[x.key] = x);
   const arrK = ymk(new Date(r.arrive).getUTCFullYear(), new Date(r.arrive).getUTCMonth());
-  let html = '', last = st.home || 0;
+  let html = '', last = (st.home || 0) + (r.H ? (st.hers || 0) : 0);
   for (const k of monthKeys(r)){
     const [yy, mo] = k.split('-').map(Number), row = rowBy[k], evs = byM[k] || [];
     if (evs.length) last = evs[evs.length-1].bal;
@@ -440,8 +567,8 @@ function renderList(r){
       if (row.board && !row.last) h += '<div class="ev"><i>Максимум allotment</i><i>' + money(row.max) + '</i></div>';
     }
     for (const e of evs){
-      if (e.n === 'Перевод Marlow') continue;
-      h += '<div class="ev"><i>' + dm(e.t) + ' ' + e.n + '</i><i class="' + (e.a > 0 ? 'pos' : '') + '">' + sgn(e.a) + '</i></div>';
+      if (e.n.startsWith('Allotment')) continue;
+      h += '<div class="ev"><i>' + dm(e.t) + ' ' + e.n + '</i><i class="' + (e.a > 0 && e.k !== 'tr' ? 'pos' : '') + '">' + (e.k === 'tr' ? '−' + money(e.a) : sgn(e.a)) + '</i></div>';
     }
     html += row ? '<button class="month" data-m="' + k + '">' + h + '</button>' : '<div class="month">' + h + '</div>';
   }
@@ -462,7 +589,7 @@ function renderCal(r){
   const marks = {};
   marks[r.out] = 'Вылет'; marks[r.on] = 'Посадка'; marks[r.off] = 'Списание'; marks[r.arrive] = 'Дома'; marks[r.vacEnd] = 'Конец отпуска';
   const byM = evByMonth(r);
-  let html = '', last = st.home || 0;
+  let html = '', last = (st.home || 0) + (r.H ? (st.hers || 0) : 0);
   for (const k of monthKeys(r)){
     const [y, mo] = k.split('-').map(Number), m = mo - 1;
     const evs = byM[k] || []; if (evs.length) last = evs[evs.length-1].bal;
@@ -471,7 +598,7 @@ function renderCal(r){
     let g = '<div class="cg">' + ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(x => '<div class="wd">' + x + '</div>').join('') + '<div></div>'.repeat(shift);
     for (let d = 1; d <= days; d++){
       const t = Date.UTC(y, m, d), es = byDay[t] || [];
-      const dots = es.map(e => '<i class="' + (e.k === 'in' ? 'dg' : e.k === 'loan' ? 'do' : 'dr') + '"></i>').join('');
+      const dots = es.map(e => '<i class="' + (e.k === 'in' ? 'dg' : e.k === 'loan' ? 'do' : e.k === 'tr' ? 'db' : 'dr') + '"></i>').join('');
       g += '<button class="cd ' + dayKind(t, r) + (marks[t] ? ' mark' : '') + (t < r.now ? ' past' : '') + (t === selDay ? ' sel' : '') + '" data-t="' + t + '">' + d + (dots ? '<span class="dots">' + dots + '</span>' : '') + '</button>';
     }
     g += '</div>';
@@ -479,7 +606,7 @@ function renderCal(r){
     if (selDay !== null && selDay >= first && selDay <= Date.UTC(y, m, days)){
       const es = byDay[selDay] || [];
       info = '<div class="dayinfo"><div class="ev"><i style="color:var(--text);font-weight:600">' + longD(selDay) + (marks[selDay] ? ' · ' + marks[selDay] : '') + '</i></div>' +
-        (es.length ? es.map(e => '<div class="ev"><i>' + e.n + '</i><i class="' + (e.a > 0 ? 'pos' : '') + '">' + sgn(e.a) + '</i></div>').join('') + '<div class="ev"><i>Дома после этого</i><i>' + money(es[es.length-1].bal) + '</i></div>' : '<div class="ev"><i>Нет движений денег</i></div>') + '</div>';
+        (es.length ? es.map(e => '<div class="ev"><i>' + e.n + '</i><i class="' + (e.a > 0 && e.k !== 'tr' ? 'pos' : '') + '">' + (e.k === 'tr' ? '−' + money(e.a) : sgn(e.a)) + '</i></div>').join('') + '<div class="ev"><i>На счетах после этого</i><i>' + money(es[es.length-1].bal) + '</i></div>' : '<div class="ev"><i>Нет движений денег</i></div>') + '</div>';
     }
     html += '<div class="card cal"><div class="mh"><b>' + mname(y, m) + '</b><span class="' + (last < 0 ? 'neg' : '') + '">' + money(last) + '</span></div>' + g + info + '</div>';
   }
@@ -490,11 +617,11 @@ function renderCal(r){
 function renderCats(free){
   const box = $('cats');
   if (box.contains(document.activeElement)) { updCatSum(free); return; }
-  box.innerHTML = st.cats.map((c, i) => '<div class="cat"><input data-ci="' + i + '" data-f="n" value="' + String(c.n).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;') + '" placeholder="Категория"><input data-ci="' + i + '" data-f="a" inputmode="decimal" value="' + (c.a || '') + '" placeholder="0 $"><button class="x" data-del="' + i + '" aria-label="Убрать">×</button></div>').join('') +
+  box.innerHTML = st.cats.map((c, i) => '<div class="cat"><input data-ci="' + i + '" data-f="n" value="' + esc(c.n) + '" placeholder="Категория"><input data-ci="' + i + '" data-f="a" inputmode="decimal" value="' + (c.a || '') + '" placeholder="0 $"><button class="x" data-del="' + i + '" aria-label="Убрать">×</button></div>').join('') +
     '<button class="add" id="catAdd">＋ Категория</button><div class="sum"><span>Распределено</span><span id="catT"></span></div><div class="sum"><span>Осталось свободно</span><span id="catL"></span></div>';
   box.querySelectorAll('input').forEach(i => i.addEventListener('input', () => {
     const c = st.cats[+i.dataset.ci];
-    if (i.dataset.f === 'n') c.n = i.value; else { const v = parseFloat(i.value.replace(',', '.')); c.a = isNaN(v) ? 0 : v; }
+    if (i.dataset.f === 'n') c.n = i.value; else c.a = num(i.value);
     save(); render();
   }));
   box.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { st.cats.splice(+b.dataset.del, 1); save(); render(); });
@@ -523,14 +650,16 @@ document.querySelectorAll('#view button').forEach(b => b.onclick = () => { ui.vi
 
 document.querySelectorAll('[data-k]').forEach(i => i.addEventListener('input', () => {
   const k = i.dataset.k;
-  if (i.hasAttribute('data-n')){ const v = parseFloat(String(i.value).replace(',', '.').replace(/\s/g, '')); st[k] = isNaN(v) ? 0 : v; }
+  if (i.hasAttribute('data-n')) st[k] = num(i.value);
   else { if (!ok(i.value)) return; st[k] = i.value; }
   save(); render();
 }));
 $('leaveEnd').onclick = () => { st.leaveAtEnd = !st.leaveAtEnd; save(); render(); };
+$('countHers').onclick = () => { st.countHers = !st.countHers; save(); render(); };
 document.querySelectorAll('#len button').forEach(b => b.onclick = () => {
   st.signOff = iso(addMonths(D(st.signOn), +b.dataset.n) - 3*DAY); save(); render();
 });
+document.querySelectorAll('#vlen button').forEach(b => b.onclick = () => { st.vacMonths = +b.dataset.n; save(); render(); });
 
 /* окна снизу */
 let cur = null;
@@ -541,7 +670,7 @@ function openSheet(k){
   const r = calc().rows.find(x => x.key === k);
   const [y, m] = k.split('-').map(Number);
   $('shT').textContent = mname(y, m-1);
-  $('mD').value = Math.round(r.d); $('mMe').value = Math.round(r.me);
+  $('mD').value = Math.round(r.wantD); $('mMe').value = Math.round(r.wantMe);
   $('mLoan').setAttribute('aria-pressed', r.loan);
   $('mMax').textContent = 'Максимум в этом месяце: ' + money(r.max) + '. Больше не уйдёт — баланс Marlow не будет в минусе.';
   openSheetEl($('sheet'));
@@ -550,7 +679,6 @@ document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeSheets);
 $('shade').onclick = closeSheets;
 $('mLoan').onclick = () => { const b = $('mLoan'); b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); };
 $('mOk').onclick = () => {
-  const num = v => { const x = parseFloat(String(v).replace(',', '.')); return isNaN(x) ? 0 : x; };
   st.months[cur] = {d:num($('mD').value), me:num($('mMe').value), loan:$('mLoan').getAttribute('aria-pressed') === 'true'};
   save(); closeSheets(); render();
 };
@@ -571,39 +699,41 @@ function drawPdfPage(r){
   g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
   g.fillStyle = '#6c8cff'; g.fillRect(0, 0, W, 14);
   const L = 110, Rr = W - 110;
-  let y = 150;
+  let y = 140;
   const txt = (s, x, yy, size, color, weight, align) => { g.font = (weight || 400) + ' ' + size + 'px ' + F; g.fillStyle = color || '#1d1f24'; g.textAlign = align || 'left'; g.fillText(s, x, yy); };
   const row = (label, val, color, bold) => {
-    txt(label, L, y, 34, '#3c4049', bold ? 600 : 400); txt(val, Rr, y, 34, color || '#1d1f24', bold ? 700 : 600, 'right');
-    y += 22; g.fillStyle = '#e8eaef'; g.fillRect(L, y, Rr - L, 2); y += 50;
+    txt(label, L, y, 32, '#3c4049', bold ? 600 : 400); txt(val, Rr, y, 32, color || '#1d1f24', bold ? 700 : 600, 'right');
+    y += 20; g.fillStyle = '#e8eaef'; g.fillRect(L, y, Rr - L, 2); y += 46;
   };
-  txt('Наши деньги на отпуск', L, y, 64, '#111', 700); y += 62;
-  txt('Расчёт на ' + longD(r.now) + ' ' + new Date(r.now).getUTCFullYear() + ' — при текущих заработках и тратах', L, y, 28, '#8a8f99'); y += 90;
-  g.fillStyle = '#eef7f1'; rrect(g, L, y, Rr - L, 230, 28); g.fill();
-  txt('Свободно на отпуск', W/2, y + 72, 32, '#5b616c', 500, 'center');
-  txt(money(r.free), W/2, y + 170, 96, r.free >= 0 ? '#1f9d5c' : '#d64545', 700, 'center');
-  y += 230 + 46;
-  txt('после ипотеки, коммуналки, жизни дома и запаса на ' + (st.reserve||0) + ' мес.', W/2, y, 28, '#8a8f99', 400, 'center'); y += 84;
-  txt('КОГДА', L, y, 26, '#8a8f99', 600); y += 54;
-  row('Андрей дома', longD(r.arrive));
-  row('Отпуск до', longD(r.vacEnd));
-  y += 16; txt('ДЕНЬГИ', L, y, 26, '#8a8f99', 600); y += 54;
-  row('Будет дома к приезду', money(r.atArr));
+  const head = s => { y += 14; txt(s, L, y, 25, '#8a8f99', 600); y += 50; };
+  txt('Наши деньги на отпуск', L, y, 60, '#111', 700); y += 56;
+  txt('Расчёт на ' + longD(r.now) + ' ' + new Date(r.now).getUTCFullYear() + ' — при текущих заработках и тратах', L, y, 27, '#8a8f99'); y += 60;
+  g.fillStyle = '#eef7f1'; rrect(g, L, y, Rr - L, 250, 28); g.fill();
+  txt('Свободно на отпуск', W/2, y + 66, 31, '#5b616c', 500, 'center');
+  txt(money(r.free), W/2, y + 160, 92, r.free >= 0 ? '#1f9d5c' : '#d64545', 700, 'center');
+  txt('≈ ' + money(r.perMonth) + ' на каждый из ' + r.N + ' мес.', W/2, y + 218, 31, '#3c4049', 600, 'center');
+  y += 250 + 44;
+  txt('после ипотеки, коммуналки, жизни дома и запаса на ' + (st.reserve||0) + ' мес.', W/2, y, 26, '#8a8f99', 400, 'center'); y += 50;
+  head('КОГДА');
+  row('Андрей дома', longD(r.arrive) + ' – ' + longD(r.vacEnd));
+  head('ДЕНЬГИ');
+  row('Будет на счетах к приезду', money(r.atArr));
   row('Расчёт после рейса (~' + longD(r.settleDate) + ')', '+' + money(r.settle), '#1f9d5c');
   if (st.debt > 0) row('Кредит', r.debtLeft <= 0.5 ? 'закрыт' + (r.debtDone ? ' ' + longD(r.debtDone) : '') : 'останется ' + money(r.debtLeft));
-  y += 16; txt('ТРАТЫ В ОТПУСКЕ', L, y, 26, '#8a8f99', 600); y += 54;
-  if (r.nMort) row('Ипотека × ' + r.nMort, '−' + money(st.mortgage * r.nMort));
-  if (r.nUtil) row('Коммуналка × ' + r.nUtil, '−' + money(st.util * r.nUtil));
-  if (r.live) row('Жизнь дома', '−' + money(r.live));
-  if (r.reserve) row('Запас на ' + (st.reserve||0) + ' мес.', '−' + money(r.reserve));
-  const cats = st.cats.filter(c => c.a > 0);
-  if (cats.length){
-    y += 16; txt('ПЛАН НА ОТПУСК', L, y, 26, '#8a8f99', 600); y += 54;
-    const tot = cats.reduce((s, c) => s + c.a, 0);
-    for (const c of cats){ if (y > H - 230) break; row(c.n || 'Без названия', money(c.a)); }
-    row('Останется свободно', money(r.free - tot), r.free - tot >= 0 ? '#1f9d5c' : '#d64545', true);
+  head('ПО МЕСЯЦАМ ОТПУСКА');
+  for (const p of r.periods){
+    if (y > H - 200) break;
+    row((p.i+1) + '-й (' + dm(p.ps) + ' – ' + dm(p.pe) + '): платежи и жизнь', '−' + money(p.must + p.live + p.trCost));
   }
-  txt('Цифры примерные: точная сумма расчёта и дата зависят от Marlow.', L, H - 90, 24, '#a0a5ae');
+  if (r.reserve && y < H - 200) row('Запас на ' + (st.reserve||0) + ' мес.', money(r.reserve));
+  const cats = st.cats.filter(c => c.a > 0);
+  if (cats.length && y < H - 260){
+    head('ПЛАН НА ОТПУСК');
+    const tot = cats.reduce((s, c) => s + c.a, 0);
+    for (const c of cats){ if (y > H - 200) break; row(c.n || 'Без названия', money(c.a)); }
+    if (y < H - 140) row('Останется свободно', money(r.free - tot), r.free - tot >= 0 ? '#1f9d5c' : '#d64545', true);
+  }
+  txt('Цифры примерные: точная сумма расчёта и дата зависят от Marlow.', L, H - 70, 23, '#a0a5ae');
   return c;
 }
 function pdfFromJpeg(dataUrl, w, h){
@@ -650,7 +780,7 @@ $('bSave').onclick = () => {
 $('bLoad').onclick = () => $('file').click();
 $('file').onchange = async () => {
   const f = $('file').files[0]; if (!f) return;
-  try { st = Object.assign(clone(DEF), JSON.parse(await f.text())); save(); render(); $('bLoad').textContent = 'Восстановлено ✓'; }
+  try { st = Object.assign(clone(DEF), JSON.parse(await f.text())); delete st.vacEnd; save(); render(); $('bLoad').textContent = 'Восстановлено ✓'; }
   catch (e) { $('bLoad').textContent = 'Файл не подошёл'; }
   setTimeout(() => $('bLoad').textContent = 'Восстановить из копии', 2500);
 };
