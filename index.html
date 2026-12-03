@@ -226,7 +226,7 @@ h3{font-size:13px;color:var(--muted);margin:22px 4px 8px;font-weight:600;text-tr
   <input type="file" id="file" accept=".json,application/json" hidden>
   <button class="btn danger" id="bReset">Сбросить к контракту</button>
 </div>
-<p class="note" style="text-align:center">Версия 1.5</p>
+<p class="note" style="text-align:center">Версия 1.6</p>
 </section>
 </div>
 
@@ -283,14 +283,15 @@ try { ui = Object.assign(ui, JSON.parse(localStorage.getItem(UIKEY) || '{}')); }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
 function saveUi(){ try { localStorage.setItem(UIKEY, JSON.stringify(ui)); } catch (e) {} }
 
-const dm = t => { const x = new Date(t); return String(x.getUTCDate()).padStart(2,'0') + '.' + String(x.getUTCMonth()+1).padStart(2,'0'); };
+// дата везде одним видом: 10 Марта 2027
+const dm = t => { const x = new Date(t); return x.getUTCDate() + '\u00a0' + MG[x.getUTCMonth()] + '\u00a0' + x.getUTCFullYear(); };
 const dmy = t => dm(t) + '.' + new Date(t).getUTCFullYear();
 const ymk = (y,m) => y + '-' + String(m+1).padStart(2,'0');
 const MN = ['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
 const MS = ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
-const MG = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
-const longD = t => { const x = new Date(t); return x.getUTCDate() + ' ' + MG[x.getUTCMonth()]; };
-const mname = (y,m) => MN[m] + (y !== new Date().getFullYear() ? ' ' + y : '');
+const MG = ['Января','Февраля','Марта','Апреля','Мая','Июня','Июля','Августа','Сентября','Октября','Ноября','Декабря'];
+const longD = t => dm(t);
+const mname = (y,m) => MN[m] + ' ' + y;
 const money = v => (v < 0 ? '−' : '') + Math.round(Math.abs(v)).toLocaleString('ru-RU') + ' $';
 const n0 = v => Math.round(v).toLocaleString('ru-RU');
 const sgn = v => (v > 0 ? '+' : '') + money(v);
@@ -610,7 +611,7 @@ function drawPdfPage(r){
   };
   const head = s => { y += 16; txt(s, L, y, 25, '#8a8f99', 600); y += 54; };
   txt('Наши деньги на отпуск', L, y, 62, '#111', 700); y += 58;
-  txt('Расчёт на ' + longD(r.now) + ' ' + new Date(r.now).getUTCFullYear() + ' — при текущих заработках и тратах', L, y, 27, '#8a8f99'); y += 64;
+  txt('Расчёт на ' + longD(r.now) + ' — при текущих заработках и тратах', L, y, 27, '#8a8f99'); y += 64;
   g.fillStyle = '#eef7f1'; rrect(g, L, y, Rr - L, 240, 28); g.fill();
   txt('На месяц жизни в отпуске', W/2, y + 68, 32, '#5b616c', 500, 'center');
   txt(money(r.per), W/2, y + 170, 100, r.per >= 0 ? '#1f9d5c' : '#d64545', 700, 'center');
